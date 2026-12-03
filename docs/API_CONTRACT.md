@@ -1,5 +1,13 @@
 # Contrato de API del backend
 
+## Alertas públicas
+
+`GET /api/alertas/publicas` admite acceso anónimo de solo lectura. Responde `200` con `{ "alertas": [...] }`. Cada alerta incluye únicamente `sector` (nombre), `rio`, `color` (`roja`, `naranja` o `amarilla`), `nivel` (lectura en metros como cadena decimal) y `creada_en` (fecha de emisión en UTC ISO-8601).
+
+Devuelve hasta 100 alertas activas, de la más reciente a la más antigua. En caso de empate se prioriza la registrada al último. No admite filtros ni paginación por consulta. Si no hay coincidencias, devuelve `{ "alertas": [] }`.
+
+`GET /api/alertas?activa=true` conserva su contrato y requiere autenticación.
+
 ## Estadísticas
 
 Las fechas de respuesta se serializan como instantes UTC ISO-8601 (`Z`). `medido_en` conserva milisegundos (`DATETIME(3)`) y el POST/GET de lecturas representa el mismo instante. Los campos `creado_en`, `actualizado_en`, `atendido_en` y `creada_en` son TIMESTAMP y se convierten de la zona de sesión a UTC. `medido_en` y `resumen[].ultima_lectura` representan el DATETIME almacenado en UTC. `niveles[].fecha` es una fecha de calendario (`YYYY-MM-DD`).
