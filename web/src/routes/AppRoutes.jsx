@@ -5,6 +5,7 @@ import BrigadistaLayout from '../layouts/BrigadistaLayout'
 import AdminLayout from '../layouts/AdminLayout'
 import Placeholder from '../pages/Placeholder'
 import Alertas from '../pages/public/Alertas'
+import GuiaEstilos from '../pages/public/GuiaEstilos'
 
 // Las rutas protegidas por rol se agregan en FE-02 (RutaProtegida).
 export default function AppRoutes() {
@@ -14,6 +15,7 @@ export default function AppRoutes() {
         <Route path="/login" element={<Placeholder title="Iniciar sesión" task="FE-02" />} />
         <Route path="/registro" element={<Placeholder title="Registro de vecino" task="FE-02" />} />
         <Route path="/alertas" element={<Alertas />} />
+        <Route path="/guia-estilos" element={<GuiaEstilos />} />
       </Route>
 
       <Route element={<VecinoLayout />}>
