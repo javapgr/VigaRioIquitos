@@ -18,11 +18,11 @@
 
 La variación del nivel de los ríos puede generar condiciones de riesgo distintas en cada sector de Iquitos. Para consultar ese riesgo y dar seguimiento a una incidencia hacen falta lecturas vinculadas al territorio y un historial de atención.
 
-VigíaRío centraliza las lecturas, las compara con la cota de cada sector y publica las alertas activas. En el mismo sistema, los vecinos registran incidencias y consultan su avance, mientras que los brigadistas documentan las atenciones y la administración supervisa la operación.
+VigíaRío centraliza las lecturas, las compara con la cota de cada sector y publica las alertas activas. En el mismo sistema, los vecinos registran incidencias y consultan su avance, mientras que los brigadistas documentan las atenciones y la administración supervisa la operación. Los datos semilla incluyen sectores asociados a los ríos Amazonas, Itaya y Nanay.
 
 ## Funcionalidades
 
-- **Alertas públicas.** Consulta anónima de hasta 100 alertas activas, de la más reciente a la más antigua. Cada alerta muestra sector, río, color, nivel medido y fecha de emisión.
+- **Alertas públicas.** Consulta anónima de hasta 100 alertas activas almacenadas en MySQL, de la más reciente a la más antigua. Cada alerta muestra sector, río, color, nivel medido y fecha de emisión.
 - **Reportes ciudadanos.** Registro de incidencias, consulta de reportes propios, filtros, detalle e historial.
 - **Atención en brigada.** Bandeja de reportes y transición de `pendiente` a `en_atencion` y luego a `atendido`, con registro de cada cambio.
 - **Lecturas y alertas.** Registro de niveles por río o sector. La API guarda la lectura, actualiza las alertas anteriores y genera las nuevas en una transacción.
@@ -122,7 +122,7 @@ La [guía de pruebas](tests/README.md) explica cómo ejecutar Vitest, Supertest 
 
 ## Metodología y equipo
 
-El [tablero de GitHub Projects](https://github.com/users/javapgr/projects/13) organiza las tareas desde el backlog hasta `Done`. Cada cambio se vincula a un issue, usa una rama desde `develop` y se entrega con un Pull Request, revisión de código y evidencia de QA. Las publicaciones pasan de `develop` a `main` mediante un PR de release. Consulta los [estándares de desarrollo](docs/CODING_STANDARDS.md) y el [flujo histórico de Backend](BACKEND_WORKFLOW.md).
+El [tablero de GitHub Projects](https://github.com/users/javapgr/projects/13) organiza las tareas desde el backlog hasta `Done`. Cada cambio se vincula a un issue, usa una rama desde `develop` y se entrega con un Pull Request, revisión de código y evidencia de QA. Las publicaciones pasan de `develop` a `main` mediante un PR de release. Consulta los [estándares de desarrollo](docs/CODING_STANDARDS.md) y el [flujo de trabajo del Backend](BACKEND_WORKFLOW.md).
 
 | Cuenta de GitHub | Responsabilidad reflejada en el repositorio |
 | --- | --- |

@@ -1,58 +1,57 @@
-# Backend Workflow
+# Flujo de trabajo del Backend
 
-## Reglas de entrega
+Esta guía cubre cambios en la API Express y MySQL. La [presentación e instalación del proyecto](README.md), la [arquitectura](docs/ARCHITECTURE.md) y el [contrato API](docs/API_CONTRACT.md) se documentan por separado.
 
-Cada funcionalidad se implementa en su propia rama y se publica con un commit propio en español. No subir una tarea a otra rama ni mezclar funcionalidades.
+## Entrega por issue
 
-| Rama | Tarea |
-|---|---|
-| `feature/database-schema` | BE-01 · Base de datos MySQL |
-| `feature/auth-api` | BE-02 · Autenticación JWT |
-| `feature/alert-engine` | BE-03 · Sectores y alertas |
-| `feature/reports-api` | BE-04 · Gestión de reportes |
-| `feature/statistics-api` | BE-05 · Estadísticas |
+1. Actualiza `develop` y crea una rama con el formato `<tipo>/<issue>-<descripcion>`. Mantén el alcance de un issue por rama y PR.
+2. Implementa y prueba el cambio en la rama de trabajo. Revisa `git status` y `git diff --check` antes de preparar el commit. Si encuentras cambios ajenos, coordina antes de continuar.
+3. Usa Conventional Commits en español. Publica la rama de trabajo y abre un PR hacia `develop` vinculado al issue.
+4. Adjunta el SHA probado, los comandos, los resultados y las pruebas que quedaron pendientes. La integración requiere revisión de código y QA.
 
-## Flujo por tarea
-
-1. Trabajar en la rama específica de la tarea.
-2. Implementar y probar únicamente esa funcionalidad.
-3. Revisar criterios de aceptación y ejecutar `npm test`.
-4. Crear un commit convencional en español.
-5. Subir el commit a la misma rama de la tarea.
-6. Crear un Pull Request hacia `develop`.
-7. Vincular el Pull Request con su Issue correspondiente.
-8. Avisar al code manager para la revisión de código y las pruebas QA.
-9. Integrar únicamente después de la aprobación correspondiente.
-
-Mientras una tarea está en revisión, se puede continuar en otra rama solo si la siguiente tarea no depende de cambios que aún estén pendientes de aprobación.
-
-Ejemplo:
-
-```powershell
-git switch feature/alert-engine
-git pull --ff-only origin feature/alert-engine
-npm test
-git add api/src/
-git commit -m "feat(alertas): implementar motor de alertas"
-git push origin feature/alert-engine
+```text
+feat(alertas): implementar motor de alertas
+fix(reportes): leer los cambios antes de confirmar
+docs(api): completar referencia del contrato REST
 ```
 
-Después se abre el Pull Request hacia `develop`, se vincula el Issue y se avisa al code manager. La revisión y QA son obligatorias antes de integrar.
+Mientras un PR está en revisión, el trabajo independiente puede continuar en otra rama.
 
-## Referencia
+## Áreas del Backend
 
-El detalle completo de arquitectura y criterios también está en [README.md](README.md).
+| Área | Implementación y puntos de verificación |
+| --- | --- |
+| Base de datos | `db/` contiene esquema, datos semilla, vistas, migración y el [diagrama ER](db/ER_DIAGRAM.md). Al cambiar el esquema, verifica claves foráneas, índices, consultas y agregados en MySQL 8. |
+| Identidad y permisos | El registro público crea vecinos. La API usa bcrypt y JWT Bearer, valida el rol en el servidor y rechaza a los usuarios desactivados. Mantén los secretos y hashes fuera de la documentación y de las respuestas. |
+| Sectores, lecturas y alertas | Los cambios de sector requieren rol administrador. Guardar una lectura, desactivar alertas previas y generar nuevas alertas se hace en una transacción. La consulta pública solo entrega alertas activas; el listado de alertas autenticado conserva sus permisos. |
+| Reportes y atenciones | Los vecinos consultan sus propios reportes e historial. Solo brigada puede cambiar el estado de `pendiente` a `en_atencion` y después a `atendido`. Un salto inválido devuelve `422`. El cambio de estado y su atención se guardan juntos. |
+| Administración y estadísticas | La administración gestiona usuarios y sectores y consulta estadísticas. Comprueba el resumen por sector, las alertas por color, los reportes, los tiempos de atención y las series contra los datos de MySQL. |
 
-## Evidencia para revisión y QA
+La estructura de la API usa rutas, middleware, controladores, servicios y repositorios. Parametriza las consultas SQL y usa la misma conexión para iniciar, confirmar o revertir una transacción. Libera la conexión al terminar.
 
-Cada Pull Request debe incluir el SHA probado, comandos ejecutados y resultado.
-Para cambios de base de datos se debe indicar la versión de MySQL, ejecutar en
-orden `01_schema.sql`, `02_seed.sql` y `03_views.sql`, e informar conteos y
-consultas de verificación. Los casos que no puedan ejecutarse por falta de
-MySQL, Docker u otro servicio deben quedar identificados como pendientes, sin
-presentarse como pruebas exitosas.
+### Umbrales de alertas
 
-Los contratos de error, filtros, permisos y unidad de lectura deben mantenerse
-documentados antes de que Frontend dependa de ellos. Los cambios de contrato
-requieren actualizar las pruebas y la documentación en el mismo Pull Request.
+La diferencia se calcula en metros como nivel medido menos cota del sector.
 
+| Diferencia | Resultado |
+| --- | --- |
+| Mayor o igual a 0 | Roja |
+| Desde −0,50 hasta menos de 0 | Naranja |
+| Desde −1,00 hasta menos de −0,50 | Amarilla |
+| Menor que −1,00 | Sin alerta |
+
+## Pruebas y evidencia
+
+Desde `api/`, ejecuta `npm ci` y `npm test`. Para incluir la integración, usa una base MySQL 8 temporal. Inicializa los scripts SQL de `db/` en orden, desde `01_schema.sql` hasta `04_migrations.sql`, configura las variables de [`api/.env.example`](api/.env.example) y habilita `RUN_DB_TESTS=true`.
+
+```powershell
+$env:RUN_DB_TESTS = 'true'
+npm test
+```
+
+- Para permisos y validación, verifica los casos aplicables de `401`, `403` y `422`, además del aislamiento entre vecinos.
+- Para lecturas y atenciones, prueba el rollback y comprueba que las escrituras relacionadas se reviertan juntas.
+- Para cambios en MySQL, registra la versión utilizada y los conteos o consultas de comprobación pertinentes.
+- Para cambios de interfaz, actualiza los filtros, permisos, unidades o formatos afectados en el [contrato API](docs/API_CONTRACT.md) y ajusta las pruebas.
+
+Consulta la [guía de pruebas](tests/README.md) para ejecutar también los casos del navegador.
