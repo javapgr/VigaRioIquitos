@@ -10,6 +10,9 @@ import GuiaEstilos from '../pages/public/GuiaEstilos'
 import Login from '../pages/public/Login'
 import Registro from '../pages/public/Registro'
 import SinPermiso from '../pages/public/SinPermiso'
+import BandejaReportes from '../pages/brigadista/BandejaReportes'
+import DetalleReporte from '../pages/brigadista/DetalleReporte'
+import NuevaLectura from '../pages/brigadista/NuevaLectura'
 
 export default function AppRoutes() {
   return (
@@ -31,9 +34,9 @@ export default function AppRoutes() {
 
       <Route element={<RutaProtegida roles={['brigadista']} />}>
         <Route element={<BrigadistaLayout />}>
-          <Route path="/brigadista/reportes" element={<Placeholder title="Bandeja de reportes" task="el panel brigadista" />} />
-          <Route path="/brigadista/reportes/:id" element={<Placeholder title="Detalle de reporte" task="el panel brigadista" />} />
-          <Route path="/brigadista/lecturas/nueva" element={<Placeholder title="Nueva lectura" task="el panel brigadista" />} />
+          <Route path="/brigadista/reportes" element={<BandejaReportes />} />
+          <Route path="/brigadista/reportes/:id" element={<DetalleReporte />} />
+          <Route path="/brigadista/lecturas/nueva" element={<NuevaLectura />} />
         </Route>
       </Route>
 
