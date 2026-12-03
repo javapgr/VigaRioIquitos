@@ -92,6 +92,17 @@ suite('QA-BE-002: regresiones de integracion MySQL 8', () => {
     expect(Number(after[0].total)).toBe(Number(before[0].total));
   });
 
+  it('conserva exactamente el instante enviado entre POST y GET', async () => {
+    const sent = '2026-01-15T12:34:56-05:00';
+    const created = await request(app).post('/api/lecturas').set('Authorization', `Bearer ${adminToken}`).send({ rio: 'Amazonas', nivel: 4, medidoEn: sent, fuente: 'qa-be-002-instant' });
+    expect(created.status).toBe(201);
+    const id = created.body.resultado.lecturaId;
+    const history = await request(app).get('/api/lecturas?rio=Amazonas').set('Authorization', `Bearer ${adminToken}`);
+    const row = history.body.lecturas.find((reading) => reading.id === id);
+    expect(row.medido_en).toBe('2026-01-15T17:34:56Z');
+    expect(new Date(row.medido_en).getTime()).toBe(new Date(sent).getTime());
+  });
+
   it('mantiene aislamiento de reportes entre vecinos', async () => {
     const created = await request(app).post('/api/reportes').set('Authorization', `Bearer ${vecinoAToken}`).send({ sectorId: 1, tipo: 'otro', descripcion: 'Reporte aislado QA BE 002' });
     expect(created.status).toBe(201);
