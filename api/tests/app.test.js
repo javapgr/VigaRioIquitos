@@ -15,6 +15,6 @@ describe('API base', () => {
   it('usa el formato de error para rutas inexistentes', async () => {
     const response = await request(app).get('/api/no-existe');
     expect(response.status).toBe(404);
-    expect(response.body).toMatchObject({ error: 'RUTA_NO_ENCONTRADA', mensaje: expect.any(String), detalles: [] });
+    expect(response.body).toMatchObject({ error: true, codigo: 'RUTA_NO_ENCONTRADA', mensaje: expect.any(String), detalles: [] });
   });
 });

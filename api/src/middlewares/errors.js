@@ -13,7 +13,7 @@ export function notFoundHandler(_req, _res, next) {
 
 export function errorHandler(error, _req, res, _next) {
   const status = error.status ?? 500;
-  const body = { error: error.error ?? 'ERROR_INTERNO', mensaje: status === 500 ? 'Error interno del servidor' : error.message, detalles: error.detalles ?? [] };
+  const body = { error: true, codigo: error.error ?? 'ERROR_INTERNO', mensaje: status === 500 ? 'Error interno del servidor' : error.message, detalles: error.detalles ?? [] };
   if (status === 500) console.error(error);
   res.status(status).json(body);
 }

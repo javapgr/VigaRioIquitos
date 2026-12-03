@@ -1,16 +1,10 @@
-import { listUsers, updateUser } from '../repositories/admin-users.repository.js';
-import { AppError } from '../middlewares/errors.js';
+import { getUsers, changeUser } from '../services/users.service.js';
 
 export async function listUsersController(req, res) {
   const activo = req.query.activo === undefined ? undefined : req.query.activo === 'true';
-  res.json({ usuarios: await listUsers({ rol: req.query.rol, activo }) });
+  res.json({ usuarios: await getUsers({ rol: req.query.rol, activo }) });
 }
 
 export async function updateUserController(req, res) {
-  if (String(req.user.id) === String(req.params.id) && req.body.activo === false) {
-    throw new AppError(422, 'OPERACION_INVALIDA', 'Un administrador no puede desactivarse a si mismo');
-  }
-  const user = await updateUser(req.params.id, req.body);
-  if (!user) throw new AppError(404, 'USUARIO_NO_ENCONTRADO', 'El usuario no existe');
-  res.json({ usuario: user });
+  res.json({ usuario: await changeUser({ actorId: req.user.id, targetId: req.params.id, changes: req.body }) });
 }

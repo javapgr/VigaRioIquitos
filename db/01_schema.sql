@@ -25,13 +25,14 @@ CREATE TABLE sectores (
 ) ENGINE=InnoDB;
 
 CREATE TABLE lecturas_nivel (
- id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, sector_id BIGINT UNSIGNED NOT NULL,
+ id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY, rio VARCHAR(80) NOT NULL,
+ sector_id BIGINT UNSIGNED NULL,
  nivel DECIMAL(6,2) NOT NULL, medido_en DATETIME NOT NULL,
  fuente VARCHAR(80) NOT NULL DEFAULT 'manual', registrado_por BIGINT UNSIGNED NOT NULL,
  creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
  FOREIGN KEY (sector_id) REFERENCES sectores(id) ON DELETE RESTRICT ON UPDATE CASCADE,
  FOREIGN KEY (registrado_por) REFERENCES usuarios(id) ON DELETE RESTRICT ON UPDATE CASCADE,
- INDEX idx_lecturas_sector_fecha (sector_id,medido_en), INDEX idx_lecturas_fecha (medido_en)
+ INDEX idx_lecturas_rio_fecha (rio,medido_en), INDEX idx_lecturas_sector_fecha (sector_id,medido_en), INDEX idx_lecturas_fecha (medido_en)
 ) ENGINE=InnoDB;
 
 CREATE TABLE alertas (

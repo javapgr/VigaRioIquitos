@@ -13,7 +13,9 @@ function tokenFor(user) {
 export async function register({ nombre, email, password }) {
   if (await findUserByEmail(email)) throw new AppError(409, 'USUARIO_EXISTENTE', 'El correo ya esta registrado');
   const passwordHash = await bcrypt.hash(password, 12);
-  const user = await createUser({ nombre, email, passwordHash });
+  let user;
+  try { user = await createUser({ nombre, email, passwordHash }); }
+  catch (error) { if (error.code === 'ER_DUP_ENTRY') throw new AppError(409, 'USUARIO_EXISTENTE', 'El correo ya esta registrado'); throw error; }
   return { usuario: publicUser(user), token: tokenFor(user) };
 }
 
