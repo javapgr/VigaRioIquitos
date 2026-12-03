@@ -5,9 +5,9 @@ import { mockAlertas } from '../../services/mockData'
 const PAGE_SIZE = 8
 
 const RESUMEN = [
-  { color: 'roja', label: 'Rojas', style: 'border-red-400 bg-[#e53935] text-white' },
-  { color: 'naranja', label: 'Naranjas', style: 'border-orange-300 bg-[#ff8f00] text-[#17231b]' },
-  { color: 'amarilla', label: 'Amarillas', style: 'border-yellow-300 bg-[#ffdc45] text-[#17231b]' },
+  { color: 'roja', label: 'Rojas', style: 'border-roja bg-roja text-white' },
+  { color: 'naranja', label: 'Naranjas', style: 'border-naranja bg-naranja text-[#25243a]' },
+  { color: 'amarilla', label: 'Amarillas', style: 'border-amarilla bg-amarilla text-[#25243a]' },
 ]
 
 export default function Alertas() {

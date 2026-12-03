@@ -5,9 +5,9 @@ const COLORES = [
   { nombre: 'Concreto', clase: 'bg-agua', uso: 'Fondo de página' },
   { nombre: 'Papel', clase: 'bg-papel', uso: 'Tarjetas y tablas' },
   { nombre: 'Selva', clase: 'bg-selva text-agua', uso: 'Texto y bordes' },
-  { nombre: 'Oliva', clase: 'bg-cota', uso: 'Acción principal' },
+  { nombre: 'Durazno', clase: 'bg-cota text-[#25243a]', uso: 'Acción principal' },
   { nombre: 'Roja', clase: 'bg-roja text-white', uso: 'Alerta roja, errores' },
-  { nombre: 'Naranja', clase: 'bg-naranja', uso: 'Alerta naranja' },
+  { nombre: 'Naranja', clase: 'bg-naranja text-[#25243a]', uso: 'Alerta naranja' },
   { nombre: 'Amarilla', clase: 'bg-amarilla text-agua', uso: 'Alerta amarilla, avisos' },
 ]
 

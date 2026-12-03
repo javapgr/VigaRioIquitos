@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
-import { Alert, Button, Card, Field } from '../../components'
+import { Alert, Button, Field } from '../../components'
+import AuthPanel from '../../components/AuthPanel'
 import useAuth from '../../hooks/useAuth'
 import { rutaInicial } from '../../routes/rutasPorRol'
 
@@ -17,68 +18,61 @@ export default function Registro() {
 
   if (autenticado && usuario?.rol) return <Navigate to={rutaInicial(usuario.rol)} replace />
 
-  const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value })
+  const cambiar = (event) => setForm({ ...form, [event.target.name]: event.target.value })
 
   const validar = () => {
-    const e = {}
-    if (form.nombre.trim().length < 2) e.nombre = 'Escribe tu nombre (mÃ­nimo 2 letras).'
-    if (!EMAIL_OK.test(form.email)) e.email = 'Escribe un correo vÃ¡lido.'
-    if (form.password.length < 8) e.password = 'La contraseÃ±a tiene al menos 8 caracteres.'
-    if (form.confirmar !== form.password) e.confirmar = 'Las contraseÃ±as no coinciden.'
-    return e
+    const nuevosErrores = {}
+    if (form.nombre.trim().length < 2) nuevosErrores.nombre = 'Escribe tu nombre (mínimo 2 letras).'
+    if (!EMAIL_OK.test(form.email)) nuevosErrores.email = 'Escribe un correo válido.'
+    if (form.password.length < 8) nuevosErrores.password = 'La contraseña debe tener al menos 8 caracteres.'
+    if (form.confirmar !== form.password) nuevosErrores.confirmar = 'Las contraseñas no coinciden.'
+    return nuevosErrores
   }
 
-  const enviar = async (ev) => {
-    ev.preventDefault()
+  const enviar = async (event) => {
+    event.preventDefault()
     setErrorServidor('')
-    const e = validar()
-    setErrores(e)
-    if (Object.keys(e).length) return
+    const nuevosErrores = validar()
+    setErrores(nuevosErrores)
+    if (Object.keys(nuevosErrores).length) return
 
     setCargando(true)
     try {
-      const u = await registro({ nombre: form.nombre.trim(), email: form.email, password: form.password })
-      navigate(rutaInicial(u.rol), { replace: true })
-    } catch (err) {
-      setErrorServidor(err.mensaje ?? 'No se pudo crear la cuenta.')
-      // Errores de validaciÃ³n del servidor (422) por campo
-      const delServidor = {}
-      for (const d of err.detalles ?? []) {
-        const campo = d.path?.[0]
-        if (campo && !delServidor[campo]) delServidor[campo] = d.message
+      const cuenta = await registro({ nombre: form.nombre.trim(), email: form.email, password: form.password })
+      navigate(rutaInicial(cuenta.rol), { replace: true })
+    } catch (error) {
+      setErrorServidor(error.mensaje ?? 'No se pudo crear la cuenta.')
+      const erroresServidor = {}
+      for (const detalle of error.detalles ?? []) {
+        const campo = detalle.path?.[0]
+        if (campo && !erroresServidor[campo]) erroresServidor[campo] = detalle.message
       }
-      setErrores(delServidor)
+      setErrores(erroresServidor)
     } finally {
       setCargando(false)
     }
   }
 
   return (
-    <div className="mx-auto max-w-md space-y-5">
-      <header className="text-center">
-        <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-cota">Ãšnete a tu comunidad</p>
-        <h1 className="titular text-4xl md:text-5xl">Crear cuenta</h1>
-        <p className="mt-3 text-sm text-selva/70">RegÃ­strate para enviar y seguir reportes de tu zona.</p>
-      </header>
-      <Card className="shadow-duro">
-        <form onSubmit={enviar} noValidate className="grid gap-4">
-          {errorServidor && <Alert type="error">{errorServidor}</Alert>}
-          <Field label="Nombre completo" name="nombre" autoComplete="name" value={form.nombre} onChange={cambiar} error={errores.nombre} />
-          <Field label="Correo" name="email" type="email" autoComplete="email" value={form.email} onChange={cambiar} error={errores.email} />
-          <Field label="ContraseÃ±a" name="password" type="password" autoComplete="new-password" value={form.password} onChange={cambiar} error={errores.password} />
-          <Field label="Repite la contraseÃ±a" name="confirmar" type="password" autoComplete="new-password" value={form.confirmar} onChange={cambiar} error={errores.confirmar} />
-          <Button type="submit" disabled={cargando} className="mt-1 flex w-full justify-center">
-            {cargando ? 'Creando cuentaâ€¦' : 'Crear cuenta'}
-          </Button>
-        </form>
-        <p className="mt-4 font-bold">
-          Â¿Ya tienes cuenta?{' '}
-          <Link to="/login" className="font-extrabold text-cota underline underline-offset-4">
-            Ingresar
-          </Link>
-        </p>
-      </Card>
-    </div>
+    <AuthPanel
+      eyebrow="VigíaRío · Iquitos"
+      title="Crear cuenta"
+      description="Regístrate para enviar y seguir reportes de tu zona."
+    >
+      <form onSubmit={enviar} noValidate className="grid gap-4">
+        {errorServidor && <Alert type="error">{errorServidor}</Alert>}
+        <Field label="Nombre completo" name="nombre" autoComplete="name" value={form.nombre} onChange={cambiar} error={errores.nombre} />
+        <Field label="Correo" name="email" type="email" autoComplete="email" value={form.email} onChange={cambiar} error={errores.email} />
+        <Field label="Contraseña" name="password" type="password" autoComplete="new-password" value={form.password} onChange={cambiar} error={errores.password} />
+        <Field label="Repite la contraseña" name="confirmar" type="password" autoComplete="new-password" value={form.confirmar} onChange={cambiar} error={errores.confirmar} />
+        <Button type="submit" disabled={cargando} className="mt-1 flex w-full justify-center">
+          {cargando ? 'Creando cuenta…' : 'Crear cuenta'}
+        </Button>
+      </form>
+      <p className="mt-5 text-sm font-semibold text-selva/70">
+        ¿Ya tienes cuenta?{' '}
+        <Link to="/login" className="font-bold text-cota underline underline-offset-4">Ingresar</Link>
+      </p>
+    </AuthPanel>
   )
 }
-

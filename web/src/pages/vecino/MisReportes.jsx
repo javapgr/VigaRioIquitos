@@ -29,7 +29,7 @@ export default function MisReportes() {
           <h1 className="titular mt-2 text-4xl md:text-5xl">Mis reportes</h1>
           <p className="mt-3 font-semibold">Consulta el estado de los avisos que enviaste a las brigadas.</p>
         </div>
-        <Link to="/vecino/reportes/nuevo" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cota bg-gradient-to-r from-cota to-[#bdd887] px-4 py-2 text-center font-bold text-agua shadow-duro-sm transition hover:-translate-y-0.5 hover:shadow-duro">
+        <Link to="/vecino/reportes/nuevo" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cota bg-cota px-4 py-2 text-center font-bold text-[#25243a] shadow-duro-sm transition hover:-translate-y-0.5 hover:bg-[#f8bf91] hover:shadow-duro">
           + Nuevo reporte
         </Link>
       </header>

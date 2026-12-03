@@ -11,6 +11,9 @@ import Login from '../pages/public/Login'
 import Registro from '../pages/public/Registro'
 import SinPermiso from '../pages/public/SinPermiso'
 import AdminDashboard from '../pages/admin/AdminDashboard'
+import Sectores from '../pages/admin/Sectores'
+import Usuarios from '../pages/admin/Usuarios'
+import Lecturas from '../pages/admin/Lecturas'
 import BandejaReportes from '../pages/brigadista/BandejaReportes'
 import DetalleReporte from '../pages/brigadista/DetalleReporte'
 import NuevaLectura from '../pages/brigadista/NuevaLectura'
@@ -46,11 +49,11 @@ export default function AppRoutes() {
       <Route element={<RutaProtegida roles={['admin', 'pm_qa']} />}>
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboard />} />
-          <Route path="/admin/sectores" element={<Placeholder title="Sectores" task="el panel administrador" />} />
+          <Route path="/admin/sectores" element={<Sectores />} />
           <Route element={<RutaProtegida roles={['admin']} />}>
-            <Route path="/admin/usuarios" element={<Placeholder title="Usuarios" task="el panel administrador" />} />
+            <Route path="/admin/usuarios" element={<Usuarios />} />
           </Route>
-          <Route path="/admin/lecturas" element={<Placeholder title="Lecturas por río" task="el panel administrador" />} />
+          <Route path="/admin/lecturas" element={<Lecturas />} />
         </Route>
       </Route>
 

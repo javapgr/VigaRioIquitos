@@ -2,14 +2,14 @@
 
 @theme {
   --font-sans: "Inter", "Archivo", system-ui, sans-serif;
-  --color-agua: #101a28;
-  --color-agua-fuerte: #1b2a3c;
-  --color-selva: #eff4f2;
-  --color-cota: #a5c96c;
-  --color-roja: #f0645b;
-  --color-naranja: #f3a142;
-  --color-amarilla: #f4d76e;
-  --color-papel: #182638;
+  --color-agua: #111a2c;
+  --color-agua-fuerte: #343b5a;
+  --color-selva: #f2f3f8;
+  --color-cota: #f5ad78;
+  --color-roja: #d92f2f;
+  --color-naranja: #f19b57;
+  --color-amarilla: #f3d26b;
+  --color-papel: #1d263c;
   --shadow-duro: 0 18px 42px 0 rgb(0 0 0 / 24%);
   --shadow-duro-sm: 0 5px 18px 0 rgb(0 0 0 / 18%);
 }
@@ -22,11 +22,7 @@ html {
 body {
   min-width: 320px;
   min-height: 100vh;
-  background:
-    radial-gradient(ellipse at 66% 12%, rgb(30 91 176 / 34%), transparent 38%),
-    radial-gradient(ellipse at 12% 88%, rgb(132 153 91 / 12%), transparent 38%),
-    linear-gradient(135deg, #070b12 0%, #101a28 54%, #142238 100%);
-  background-attachment: fixed;
+  background-color: #111a2c;
   color: var(--color-selva);
   font-weight: 400;
   -webkit-font-smoothing: antialiased;
@@ -66,7 +62,7 @@ textarea {
 /* Reduce el borde pesado heredado mientras se actualizan las pantallas. */
 [class~="border-[3px]"] {
   border-width: 1px;
-  border-radius: 0.75rem;
+  border-radius: 1.25rem;
 }
 
 [class~="border-t-[3px]"] {

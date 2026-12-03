@@ -1,5 +1,5 @@
 const base =
-  'w-full rounded-lg border border-selva/20 bg-agua/70 px-3 py-2.5 text-sm font-medium placeholder:font-normal placeholder:text-selva/45 ' +
+  'w-full rounded-xl border border-selva/20 bg-agua/70 px-3 py-2.5 text-sm font-medium placeholder:font-normal placeholder:text-selva/45 ' +
   'focus-visible:border-cota focus-visible:bg-papel focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cota/25 disabled:opacity-50'
 
 /**

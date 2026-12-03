@@ -1,10 +1,10 @@
 const STYLES = {
-  pendiente: 'bg-amber-50 text-amber-900 border-amber-200',
-  en_atencion: 'bg-orange-50 text-orange-900 border-orange-200',
-  atendido: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-  roja: 'bg-[#e53935] text-white border-red-400',
-  naranja: 'bg-[#ff8f00] text-[#17231b] border-orange-300',
-  amarilla: 'bg-[#ffdc45] text-[#17231b] border-yellow-300',
+  pendiente: 'bg-amarilla text-[#25243a] border-amarilla',
+  en_atencion: 'bg-naranja text-[#25243a] border-naranja',
+  atendido: 'bg-[#626b91] text-white border-[#626b91]',
+  roja: 'bg-roja text-white border-roja',
+  naranja: 'bg-naranja text-[#25243a] border-naranja',
+  amarilla: 'bg-amarilla text-[#25243a] border-amarilla',
 }
 
 const LABELS = {

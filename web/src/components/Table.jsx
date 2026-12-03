@@ -2,7 +2,7 @@
  * columns: [{ key, header, render?(row) }]
  * Maneja los estados de carga, vacío y error.
  */
-const box = 'rounded-xl border border-selva/10 bg-papel p-8 text-center font-medium text-selva/70 shadow-duro-sm'
+const box = 'rounded-2xl border border-selva/10 bg-papel p-8 text-center font-medium text-selva/70 shadow-duro-sm'
 
 export default function Table({
   columns,
@@ -22,7 +22,7 @@ export default function Table({
   if (!rows || rows.length === 0) return <p className={box}>{emptyMessage}</p>
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-selva/10 bg-papel shadow-duro-sm">
+    <div className="overflow-x-auto rounded-2xl border border-selva/10 bg-papel shadow-duro-sm">
       <table className="min-w-full text-left">
         <thead className="bg-agua text-selva/70">
           <tr>

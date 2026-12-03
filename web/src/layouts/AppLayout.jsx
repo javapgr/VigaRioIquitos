@@ -26,7 +26,7 @@ export default function AppLayout({ title, links }) {
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8">
           <div className="flex items-baseline gap-3">
             <span className="titular text-2xl text-selva drop-shadow-sm md:text-3xl">VigíaRío</span>
-            <span className="rounded-md border border-[#d8edaa] bg-cota px-2.5 py-0.5 text-sm font-extrabold text-agua shadow-duro-sm">{title}</span>
+            <span className="rounded-md border border-[#ffd5b4] bg-cota px-2.5 py-0.5 text-sm font-extrabold text-[#25243a] shadow-duro-sm">{title}</span>
           </div>
 
           <button

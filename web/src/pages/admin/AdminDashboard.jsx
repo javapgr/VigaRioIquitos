@@ -1,7 +1,8 @@
-import { useState } from 'react'
-import { mockAlertas } from '../../services/mockData'
-import Card from '../../components/Card'
-import StatusBadge from '../../components/StatusBadge'
+import { useCallback, useEffect, useState } from 'react'
+import { Alert, Button, Card, StatusBadge } from '../../components'
+import { listarAlertas } from '../../services/alertas'
+import { listarLecturas } from '../../services/lecturas'
+import { formatearFechaApi } from '../../services/fecha'
 
 const reportes = [
   { id: 'VR-0248', asunto: 'Agua ingresando a viviendas', sector: 'Belén · Pueblo Libre', hace: 'Hace 8 min', estado: 'pendiente', prioridad: 'Urgente' },
@@ -10,11 +11,7 @@ const reportes = [
   { id: 'VR-0245', asunto: 'Alerta por crecimiento del río', sector: 'Iquitos · Bajo Nanay', hace: 'Hace 1 h', estado: 'pendiente', prioridad: 'Alta' },
 ]
 
-const niveles = [
-  { rio: 'Amazonas', nivel: 116.42, variacion: '+12 cm', estado: 'Alerta naranja', ancho: '74%' },
-  { rio: 'Itaya', nivel: 116.08, variacion: '+8 cm', estado: 'Alerta amarilla', ancho: '52%' },
-  { rio: 'Nanay', nivel: 114.86, variacion: '+3 cm', estado: 'Nivel normal', ancho: '31%' },
-]
+const RIOS = ['Amazonas', 'Itaya', 'Nanay']
 
 const tendencia = [32, 42, 37, 55, 48, 63, 57, 72, 68, 83, 76, 91]
 
@@ -35,7 +32,24 @@ function Metric({ label, value, detail, marker, tone = 'bg-papel' }) {
 
 export default function AdminDashboard() {
   const [periodo, setPeriodo] = useState('7 días')
-  const alertasActivas = mockAlertas.length
+  const [datosApi, setDatosApi] = useState({ alertas: [], lecturas: [] })
+  const [cargandoApi, setCargandoApi] = useState(true)
+  const [errorApi, setErrorApi] = useState('')
+
+  const cargarDatosApi = useCallback(async () => {
+    setCargandoApi(true)
+    setErrorApi('')
+    try {
+      const [alertas, lecturas] = await Promise.all([listarAlertas(), listarLecturas()])
+      setDatosApi({ alertas, lecturas })
+    } catch (error) {
+      setErrorApi(error.mensaje ?? 'No se pudieron cargar las lecturas y alertas del servidor.')
+    } finally {
+      setCargandoApi(false)
+    }
+  }, [])
+
+  useEffect(() => { cargarDatosApi() }, [cargarDatosApi])
 
   return (
     <div className="entra space-y-8">
@@ -43,46 +57,52 @@ export default function AdminDashboard() {
         <div>
           <p className="font-extrabold uppercase tracking-[0.15em]">Centro de operaciones · Iquitos</p>
           <h1 className="titular mt-2 text-4xl md:text-5xl">Resumen general</h1>
-          <p className="mt-3 max-w-2xl font-semibold">Estado de los ríos, reportes ciudadanos y actividad de las brigadas.</p>
+          <p className="mt-3 max-w-2xl text-selva/70">Lecturas y alertas actuales desde la API; reportes y actividad de brigadas son datos de demostración.</p>
         </div>
         <div className="flex items-center gap-2 border-[3px] border-selva bg-papel px-3 py-2 font-extrabold">
           <span className="h-3 w-3 rounded-full bg-cota ring-2 ring-selva" aria-hidden="true" />
-          Datos de demostración
+          API conectada · métricas parciales de demo
         </div>
       </section>
 
       <section aria-label="Indicadores principales" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="Reportes recibidos" value="248" detail="+18% frente a la semana pasada" marker="↗" />
         <Metric label="Pendientes de atención" value="32" detail="8 requieren atención urgente" marker="!" tone="!bg-amarilla !text-agua" />
-        <Metric label="Alertas activas" value={alertasActivas} detail="En los ríos Amazonas, Itaya y Nanay" marker="≈" />
+        <Metric label="Alertas activas" value={cargandoApi ? '…' : errorApi ? '—' : datosApi.alertas.length} detail="Conteo recibido desde la API" marker="≈" />
         <Metric label="Brigadistas en campo" value="12" detail="4 brigadas desplegadas hoy" marker="⌖" />
       </section>
 
       <section className="grid items-start gap-6 xl:grid-cols-[1.35fr_1fr]">
-        <Card title="Nivel de los ríos" className="!shadow-duro-sm">
-          <div className="space-y-6">
-            {niveles.map((item) => (
-              <div key={item.rio}>
-                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-black">Río {item.rio}</h3>
-                    <p className="text-sm font-semibold">{item.nivel} m s. n. m. <span className="ml-2">{item.variacion} hoy</span></p>
-                  </div>
-                  <span className="border-2 border-selva bg-papel px-2 py-1 text-xs font-extrabold">{item.estado}</span>
-                </div>
-                <div className="h-4 border-2 border-selva bg-agua" role="meter" aria-label={`Nivel del río ${item.rio}`} aria-valuemin="0" aria-valuemax="100" aria-valuenow={Number.parseInt(item.ancho, 10)}>
-                  <div className="h-full border-r-2 border-selva bg-cota" style={{ width: item.ancho }} />
-                </div>
-              </div>
-            ))}
-            <p className="border-t-2 border-selva pt-3 text-sm font-bold">Última lectura: hoy, 11:30 a. m. · Fuente: estaciones limnimétricas</p>
+        <Card title="Última lectura por río" className="!shadow-duro-sm">
+          {errorApi && <Alert type="error">{errorApi}</Alert>}
+          {errorApi && <Button variant="plain" className="mt-3" onClick={cargarDatosApi}>Reintentar</Button>}
+          <div className="grid gap-3 sm:grid-cols-3">
+            {RIOS.map((rio) => {
+              const lectura = datosApi.lecturas
+                .filter((item) => item.rio === rio)
+                .sort((a, b) => new Date(b.medido_en) - new Date(a.medido_en))[0]
+              const alerta = datosApi.alertas.find((item) => item.rio === rio)
+              return (
+                <article key={rio} className="rounded-2xl border border-selva/10 bg-agua/70 p-4">
+                  <h3 className="font-bold">Río {rio}</h3>
+                  {cargandoApi ? <p className="mt-3 text-sm text-selva/60">Cargando…</p> : lectura ? (
+                    <>
+                      <p className="titular mt-3 text-3xl">{Number(lectura.nivel).toFixed(2)} <span className="text-base">m</span></p>
+                      <p className="mt-1 text-xs text-selva/60">{lectura.sector || 'Lectura general del río'}</p>
+                      <p className="mt-2 text-xs text-selva/60">{formatearFechaApi(lectura.medido_en)}</p>
+                    </>
+                  ) : <p className="mt-3 text-sm text-selva/60">Sin lecturas registradas.</p>}
+                  <div className="mt-3">{alerta ? <StatusBadge status={alerta.color} /> : <span className="text-xs text-selva/60">Sin alerta activa</span>}</div>
+                </article>
+              )
+            })}
           </div>
         </Card>
 
         <Card className="!shadow-duro-sm">
           <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-sm font-extrabold uppercase tracking-wide">Actividad ciudadana</p>
+              <p className="text-sm font-extrabold uppercase tracking-wide">Actividad ciudadana · demo</p>
               <h2 className="titular mt-1 text-2xl">Reportes recibidos</h2>
             </div>
             <label className="text-sm font-extrabold">
@@ -108,7 +128,7 @@ export default function AdminDashboard() {
         <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
           <div>
             <p className="font-extrabold uppercase tracking-[0.15em]">Seguimiento operativo</p>
-            <h2 className="titular mt-1 text-3xl">Reportes recientes</h2>
+            <h2 className="titular mt-1 text-3xl">Reportes recientes · demo</h2>
           </div>
           <p className="text-sm font-bold">Últimos 4 registros</p>
         </div>
