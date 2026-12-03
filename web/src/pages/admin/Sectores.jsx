@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Alert, Button, Card, Field, Table } from '../../components'
 import useAuth from '../../hooks/useAuth'
 import { actualizarSector, crearSector, listarSectores } from '../../services/sectores'
+import EditarSector from './EditarSector'
 
 const activo = (valor) => valor === true || Number(valor) === 1
 
@@ -13,6 +14,7 @@ export default function Sectores() {
   const [error, setError] = useState('')
   const [mensaje, setMensaje] = useState('')
   const [guardando, setGuardando] = useState(false)
+  const [sectorEnEdicion, setSectorEnEdicion] = useState(null)
   const [form, setForm] = useState({ nombre: '', distrito: '', rio: '', cota: '' })
 
   const cargar = useCallback(async () => {
@@ -58,6 +60,12 @@ export default function Sectores() {
     }
   }
 
+  function confirmarEdicion(actualizado) {
+    setSectores((lista) => lista.map((sector) => sector.id === actualizado.id ? actualizado : sector))
+    setSectorEnEdicion(null)
+    setMensaje('Sector actualizado.')
+  }
+
   const columnas = [
     { key: 'nombre', header: 'Sector', render: (sector) => <span className="font-semibold">{sector.nombre}</span> },
     { key: 'distrito', header: 'Distrito' },
@@ -66,9 +74,15 @@ export default function Sectores() {
     { key: 'activo', header: 'Estado', render: (sector) => activo(sector.activo) ? 'Activo' : 'Inactivo' },
     ...(esAdmin ? [{
       key: 'accion', header: '', render: (sector) => (
-        <Button variant="plain" className="!px-3 !py-1.5" onClick={() => cambiarEstado(sector)}>
-          {activo(sector.activo) ? 'Desactivar' : 'Activar'}
-        </Button>
+        <div className="flex flex-wrap gap-1">
+          <Button variant="plain" className="!px-3 !py-1.5" aria-label={`Editar ${sector.nombre}`} onClick={() => {
+            setMensaje('')
+            setSectorEnEdicion(sector)
+          }}>Editar</Button>
+          <Button variant="plain" className="!px-3 !py-1.5" onClick={() => cambiarEstado(sector)}>
+            {activo(sector.activo) ? 'Desactivar' : 'Activar'}
+          </Button>
+        </div>
       ),
     }] : []),
   ]
@@ -102,6 +116,9 @@ export default function Sectores() {
         <Table columns={columnas} rows={sectores} loading={cargando} emptyMessage="No hay sectores registrados." />
         {error && <Button variant="plain" className="mt-4" onClick={cargar}>Reintentar</Button>}
       </Card>
+      {esAdmin && sectorEnEdicion && (
+        <EditarSector sector={sectorEnEdicion} onClose={() => setSectorEnEdicion(null)} onSave={confirmarEdicion} />
+      )}
     </div>
   )
 }
