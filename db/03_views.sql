@@ -1,7 +1,8 @@
 -- VigiaRio Iquitos - BE-01 reporting view
 USE vigia_rio;
 CREATE OR REPLACE VIEW v_resumen_sector AS
-SELECT s.id sector_id,s.nombre sector,s.distrito,s.rio,COUNT(DISTINCT l.id) total_lecturas,
+SELECT s.id sector_id,s.nombre sector,s.distrito,s.rio,(SELECT COUNT(*) FROM lecturas_nivel l2 WHERE l2.rio=s.rio) total_lecturas,
+(COUNT(DISTINCT l.id)) lecturas_con_sector,
 (SELECT l2.nivel FROM lecturas_nivel l2 WHERE l2.rio=s.rio ORDER BY l2.medido_en DESC,l2.id DESC LIMIT 1) ultimo_nivel,
 (SELECT l2.medido_en FROM lecturas_nivel l2 WHERE l2.rio=s.rio ORDER BY l2.medido_en DESC,l2.id DESC LIMIT 1) ultima_lectura,
 COUNT(DISTINCT CASE WHEN a.activa THEN a.id END) alertas_activas,COUNT(DISTINCT r.id) total_reportes,

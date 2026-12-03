@@ -10,10 +10,10 @@ export function validateBody(schema) {
 }
 
 export function validateQuery(schema) {
-  return (req, _res, next) => {
+  return (req, res, next) => {
     const result = schema.safeParse(req.query);
     if (!result.success) return next(new AppError(422, 'VALIDACION', 'Los parametros de consulta no son validos', result.error.issues));
-    req.query = result.data;
+    res.locals.query = result.data;
     next();
   };
 }

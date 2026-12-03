@@ -17,4 +17,19 @@ describe('API base', () => {
     expect(response.status).toBe(404);
     expect(response.body).toMatchObject({ error: true, codigo: 'RUTA_NO_ENCONTRADA', mensaje: expect.any(String), detalles: [] });
   });
+
+  it('rechaza el registro con datos invalidos', async () => {
+    const response = await request(app).post('/api/auth/registro').send({ email: 'invalido' });
+    expect(response.status).toBe(422);
+    expect(response.body).toMatchObject({ error: true, codigo: 'VALIDACION' });
+  });
+
+  it('protege el listado de usuarios y sectores sin autenticacion', async () => {
+    const [usuarios, sectores] = await Promise.all([
+      request(app).get('/api/usuarios'),
+      request(app).get('/api/sectores')
+    ]);
+    expect(usuarios.status).toBe(401);
+    expect(sectores.status).toBe(401);
+  });
 });

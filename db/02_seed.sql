@@ -17,8 +17,8 @@ INSERT INTO lecturas_nivel (rio,sector_id,nivel,medido_en,registrado_por) VALUES
 ('Itaya',6,116.70,'2026-01-01 08:50:00',4),('Nanay',7,116.00,'2026-01-01 09:00:00',1),('Itaya',8,115.20,'2026-01-01 09:10:00',4),('Amazonas',9,115.00,'2026-01-01 09:20:00',1),('Amazonas',10,114.20,'2026-01-01 09:30:00',4),
 ('Amazonas',1,117.30,'2026-01-02 08:00:00',1),('Amazonas',3,116.60,'2026-01-02 08:20:00',4),('Amazonas',5,117.80,'2026-01-02 08:40:00',1),('Nanay',7,116.60,'2026-01-02 09:00:00',4),('Amazonas',10,115.70,'2026-01-02 09:30:00',1);
 INSERT INTO alertas (sector_id,lectura_id,color,nivel,diferencia_cota,activa) VALUES
-(1,1,'roja',117.10,0.10,TRUE),(3,3,'roja',116.30,0.30,FALSE),(5,5,'naranja',117.00,-0.50,FALSE),(7,7,'amarilla',116.00,-0.80,TRUE),
-(1,11,'roja',117.30,0.30,TRUE),(3,12,'roja',116.60,0.60,TRUE),(5,13,'roja',117.80,0.30,TRUE),(7,14,'naranja',116.60,-0.20,TRUE),(10,15,'naranja',115.70,0.20,TRUE);
+(1,1,'roja',117.10,0.10,FALSE),(3,3,'roja',116.30,0.30,FALSE),(5,5,'naranja',117.00,-0.50,FALSE),(7,7,'amarilla',116.00,-0.80,FALSE),
+(1,11,'roja',117.30,0.30,TRUE),(3,12,'roja',116.60,0.60,TRUE),(5,13,'roja',117.80,0.30,TRUE),(7,14,'naranja',116.60,-0.20,TRUE),(10,15,'roja',115.70,0.20,TRUE);
 INSERT INTO reportes (usuario_id,sector_id,tipo,descripcion,estado)
 WITH RECURSIVE nums(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM nums WHERE n < 30)
 SELECT 7 + MOD(n-1,3), 1 + MOD(n-1,10), ELT(1+MOD(n-1,4),'inundacion','desborde','residuos','otro'), CONCAT('Reporte de prueba ',n), ELT(1+MOD(n-1,3),'pendiente','en_atencion','atendido') FROM nums;

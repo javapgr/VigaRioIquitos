@@ -1,8 +1,8 @@
 import { getUsers, changeUser } from '../services/users.service.js';
 
 export async function listUsersController(req, res) {
-  const activo = req.query.activo === undefined ? undefined : req.query.activo === 'true';
-  res.json({ usuarios: await getUsers({ rol: req.query.rol, activo }) });
+  const query = res.locals.query ?? {};
+  res.json({ usuarios: await getUsers({ rol: query.rol, activo: query.activo }) });
 }
 
 export async function updateUserController(req, res) {

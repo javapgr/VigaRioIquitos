@@ -6,13 +6,13 @@ Este archivo define el flujo obligatorio para implementar y entregar el backend 
 
 ## Reglas
 
-1. Trabajar sobre `Backend-Developer` y actualizarla antes de iniciar cada tarea.
+1. Trabajar sobre la rama específica de la tarea y actualizarla antes de iniciar el trabajo.
 2. Implementar una sola tarea del backlog a la vez, en orden BE-01 → BE-05 salvo acuerdo del equipo.
 3. No subir `.env`, secretos, `node_modules`, builds ni credenciales.
 4. Cada tarea debe incluir pruebas, documentación y verificación de sus criterios de aceptación.
 5. Una tarea solo está terminada después de la revisión de código y la corrección de observaciones.
 6. Crear un commit convencional por tarea revisada; no mezclar tareas en un mismo commit.
-7. Subir cada commit a `Backend-Developer`.
+7. Subir cada commit a la rama de la tarea y abrir el Pull Request correspondiente hacia `develop`.
 8. Registrar decisiones pendientes con PM/QA antes de implementar dependencias ambiguas.
 
 ## Flujo obligatorio
@@ -26,12 +26,12 @@ Comandos de entrega:
 
 ```powershell
 git status
-git pull --ff-only origin Backend-Developer
+git pull --ff-only origin feature/<tarea>
 # implementar y probar
 git diff --check
 git add <archivos-de-la-tarea>
 git commit -m "<tipo>(<ámbito>): <descripción>"
-git push origin Backend-Developer
+git push origin feature/<tarea>
 ```
 
 Si aparecen cambios ajenos, detenerse y revisarlos antes de hacer `add` o `commit`.
