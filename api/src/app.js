@@ -5,6 +5,7 @@ import { usersRouter } from './routes/users.routes.js';
 import { sectorsRouter } from './routes/sectors.routes.js';
 import { alertsRouter } from './routes/alerts.routes.js';
 import { statisticsRouter } from './routes/statistics.routes.js';
+import { reportsRouter } from './routes/reports.routes.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -15,5 +16,6 @@ app.use('/api/usuarios', usersRouter);
 app.use('/api/sectores', sectorsRouter);
 app.use('/api', alertsRouter);
 app.use('/api/estadisticas', statisticsRouter);
+app.use('/api/reportes', reportsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);

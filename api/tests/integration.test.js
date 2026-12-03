@@ -1,11 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import request from 'supertest';
+import bcrypt from 'bcrypt';
 
 const runIntegration = process.env.RUN_DB_TESTS === 'true';
 process.env.JWT_SECRET ??= 'test-secret-with-more-than-16-chars';
 process.env.DB_NAME ??= 'vigia_rio';
 
 const { app } = await import('../src/app.js');
+const { pool } = await import('../src/config/database.js');
 const integration = runIntegration ? describe : describe.skip;
 
 integration('integracion critica con MySQL', () => {
@@ -30,6 +32,10 @@ integration('integracion critica con MySQL', () => {
     const perfil = await request(app).get('/api/auth/perfil').set('Authorization', `Bearer ${vecinoToken}`);
     expect(perfil.status).toBe(200);
     expect(perfil.body.usuario.email).toBe(email);
+
+    const adminPasswordHash = await bcrypt.hash('password', 4);
+    await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [adminPasswordHash, 'admin01@vigiar.io']);
+    await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [adminPasswordHash, 'brigadista01@vigiar.io']);
   });
 
   it('aplica autenticacion y autorizacion', async () => {
@@ -79,5 +85,36 @@ integration('integracion critica con MySQL', () => {
     expect(actualizado.status).toBe(200);
     expect(Number(actualizado.body.sector.cota)).toBeCloseTo(Number(sector.cota) + 0.01, 5);
     expect(actualizado.body.sector.nombre).toBe(sector.nombre);
+  });
+
+  it('crea, filtra y transiciona reportes registrando atenciones', async () => {
+    const creado = await request(app).post('/api/reportes')
+      .set('Authorization', `Bearer ${vecinoToken}`)
+      .send({ sectorId: 1, tipo: 'inundacion', descripcion: 'Agua subiendo en la calle principal' });
+    expect(creado.status).toBe(201);
+    const reporteId = creado.body.reporte.id;
+
+    const propios = await request(app).get('/api/reportes?estado=pendiente&pagina=1&limite=10')
+      .set('Authorization', `Bearer ${vecinoToken}`);
+    expect(propios.status).toBe(200);
+    expect(propios.body.reportes.some((reporte) => reporte.id === reporteId)).toBe(true);
+
+    const loginBrigadista = await request(app).post('/api/auth/login').send({ email: 'brigadista01@vigiar.io', password: 'password' });
+    expect(loginBrigadista.status).toBe(200);
+    const brigadistaToken = loginBrigadista.body.token;
+    const enAtencion = await request(app).patch(`/api/reportes/${reporteId}/estado`)
+      .set('Authorization', `Bearer ${brigadistaToken}`)
+      .send({ estado: 'en_atencion', comentario: 'Brigada asignada' });
+    expect(enAtencion.status).toBe(200);
+
+    const atendido = await request(app).patch(`/api/reportes/${reporteId}/estado`)
+      .set('Authorization', `Bearer ${brigadistaToken}`)
+      .send({ estado: 'atendido', comentario: 'Atencion completada' });
+    expect(atendido.status).toBe(200);
+
+    const atenciones = await request(app).get(`/api/reportes/${reporteId}/atenciones`)
+      .set('Authorization', `Bearer ${vecinoToken}`);
+    expect(atenciones.status).toBe(200);
+    expect(atenciones.body.atenciones).toHaveLength(2);
   });
 });
