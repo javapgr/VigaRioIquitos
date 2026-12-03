@@ -86,6 +86,12 @@ integration('integracion critica con MySQL', () => {
     expect(anonimo.status).toBe(401);
   });
 
+  it('usa la zona operativa configurada en la sesion MySQL', async () => {
+    const [rows] = await pool.execute('SELECT @@session.time_zone zona, CURRENT_DATE fecha_operativa');
+    expect(rows[0].zona).toBe('-05:00');
+    expect(rows[0].fecha_operativa).toBeTruthy();
+  });
+
   it('acepta un PATCH parcial de sector y persiste solo el campo enviado', async () => {
     const antes = await request(app).get('/api/sectores').set('Authorization', `Bearer ${adminToken}`);
     expect(antes.status).toBe(200);
