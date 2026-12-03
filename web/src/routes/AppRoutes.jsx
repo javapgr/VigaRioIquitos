@@ -14,6 +14,8 @@ import AdminDashboard from '../pages/admin/AdminDashboard'
 import BandejaReportes from '../pages/brigadista/BandejaReportes'
 import DetalleReporte from '../pages/brigadista/DetalleReporte'
 import NuevaLectura from '../pages/brigadista/NuevaLectura'
+import NuevoReporte from '../pages/vecino/NuevoReporte'
+import MisReportes from '../pages/vecino/MisReportes'
 
 export default function AppRoutes() {
   return (
@@ -28,8 +30,8 @@ export default function AppRoutes() {
 
       <Route element={<RutaProtegida roles={['vecino']} />}>
         <Route element={<VecinoLayout />}>
-          <Route path="/vecino/reportes/nuevo" element={<Placeholder title="Nuevo reporte" task="la tarea de reportes" />} />
-          <Route path="/vecino/reportes" element={<Placeholder title="Mis reportes" task="la tarea de reportes" />} />
+          <Route path="/vecino/reportes/nuevo" element={<NuevoReporte />} />
+          <Route path="/vecino/reportes" element={<MisReportes />} />
         </Route>
       </Route>
 
