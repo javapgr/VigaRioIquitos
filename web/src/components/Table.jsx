@@ -2,6 +2,8 @@
  * columns: [{ key, header, render?(row) }]
  * Maneja los estados de carga, vacío y error.
  */
+const box = 'border-[3px] border-selva bg-papel p-8 text-center font-bold shadow-duro'
+
 export default function Table({
   columns,
   rows,
@@ -9,37 +11,33 @@ export default function Table({
   error = null,
   emptyMessage = 'No hay datos para mostrar.',
 }) {
-  if (loading) {
-    return <p className="py-8 text-center text-slate-500">Cargando...</p>
-  }
+  if (loading) return <p className={box}>Cargando datos…</p>
   if (error) {
     return (
-      <p className="rounded bg-red-50 py-4 text-center text-red-700">
-        {typeof error === 'string' ? error : 'Ocurrió un error al cargar los datos.'}
+      <p className={`${box} bg-roja text-white`}>
+        {typeof error === 'string' ? error : 'No se pudieron cargar los datos. Intenta de nuevo.'}
       </p>
     )
   }
-  if (!rows || rows.length === 0) {
-    return <p className="py-8 text-center text-slate-500">{emptyMessage}</p>
-  }
+  if (!rows || rows.length === 0) return <p className={box}>{emptyMessage}</p>
 
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table className="min-w-full text-left text-sm">
-        <thead className="bg-slate-100 text-slate-600">
+    <div className="overflow-x-auto border-[3px] border-selva bg-papel shadow-duro">
+      <table className="min-w-full text-left">
+        <thead className="bg-selva text-agua">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} className="px-4 py-2 font-medium">
+              <th key={c.key} className="px-4 py-3 font-extrabold">
                 {c.header}
               </th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody>
           {rows.map((row, i) => (
-            <tr key={row.id ?? i} className="hover:bg-slate-50">
+            <tr key={row.id ?? i} className="border-t-2 border-selva hover:bg-cota/40">
               {columns.map((c) => (
-                <td key={c.key} className="px-4 py-2">
+                <td key={c.key} className="px-4 py-3">
                   {c.render ? c.render(row) : row[c.key]}
                 </td>
               ))}

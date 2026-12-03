@@ -1,8 +1,8 @@
 export default function Placeholder({ title, task }) {
   return (
-    <div className="rounded-lg border border-dashed border-slate-300 bg-white p-8 text-center">
-      <h1 className="text-xl font-semibold">{title}</h1>
-      <p className="mt-2 text-sm text-slate-500">Pantalla pendiente ({task}).</p>
+    <div className="border-[3px] border-dashed border-selva bg-papel p-10">
+      <h1 className="titular text-3xl md:text-5xl">{title}</h1>
+      <p className="mt-4 font-bold">Esta pantalla se construye en {task}.</p>
     </div>
   )
 }

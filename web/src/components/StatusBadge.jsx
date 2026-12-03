@@ -1,10 +1,10 @@
 const STYLES = {
-  pendiente: 'bg-amber-100 text-amber-800',
-  en_atencion: 'bg-blue-100 text-blue-800',
-  atendido: 'bg-green-100 text-green-800',
-  roja: 'bg-red-100 text-red-800',
-  naranja: 'bg-orange-100 text-orange-800',
-  amarilla: 'bg-yellow-100 text-yellow-800',
+  pendiente: 'bg-cota',
+  en_atencion: 'bg-agua-fuerte',
+  atendido: 'bg-white',
+  roja: 'bg-roja text-white',
+  naranja: 'bg-naranja',
+  amarilla: 'bg-amarilla',
 }
 
 const LABELS = {
@@ -17,9 +17,11 @@ const LABELS = {
 }
 
 export default function StatusBadge({ status }) {
-  const style = STYLES[status] ?? 'bg-slate-100 text-slate-700'
+  const style = STYLES[status] ?? 'bg-white'
   return (
-    <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-medium ${style}`}>
+    <span
+      className={`inline-block border-2 border-selva px-2 py-0.5 text-sm font-extrabold ${style}`}
+    >
       {LABELS[status] ?? status}
     </span>
   )

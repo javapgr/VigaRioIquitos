@@ -1,8 +1,14 @@
 import { useState } from 'react'
-import { Table, Modal, StatusBadge, Pagination } from '../../components'
+import { Table, Modal, StatusBadge, Pagination, Button } from '../../components'
 import { mockAlertas } from '../../services/mockData'
 
 const PAGE_SIZE = 8
+
+const RESUMEN = [
+  { color: 'roja', label: 'Rojas', bg: 'bg-roja text-white' },
+  { color: 'naranja', label: 'Naranjas', bg: 'bg-naranja' },
+  { color: 'amarilla', label: 'Amarillas', bg: 'bg-amarilla' },
+]
 
 export default function Alertas() {
   const [page, setPage] = useState(1)
@@ -19,35 +25,45 @@ export default function Alertas() {
       key: 'acciones',
       header: '',
       render: (r) => (
-        <button className="text-sky-700 hover:underline" onClick={() => setSelected(r)}>
-          Ver
-        </button>
+        <Button variant="plain" className="!px-3 !py-1" onClick={() => setSelected(r)}>
+          Ver detalle
+        </Button>
       ),
     },
   ]
 
   return (
     <div>
-      <h1 className="mb-4 text-2xl font-bold">Alertas activas</h1>
-      <Table columns={columns} rows={rows} />
-      <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+      <h1 className="titular text-4xl sm:text-5xl md:text-7xl">Alertas activas</h1>
+      <p className="mt-3 max-w-xl text-lg font-bold">
+        Sectores de Iquitos donde el río ya superó la cota. Sin datos personales.
+      </p>
+
+      <div className="mt-8 grid grid-cols-3 gap-3 md:gap-5">
+        {RESUMEN.map((r) => (
+          <div key={r.color} className={`border-[3px] border-selva p-3 shadow-duro md:p-5 ${r.bg}`}>
+            <div className="titular text-4xl md:text-6xl">
+              {mockAlertas.filter((a) => a.color === r.color).length}
+            </div>
+            <div className="mt-1 font-extrabold">{r.label}</div>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-8">
+        <Table columns={columns} rows={rows} />
+        <Pagination page={page} totalPages={totalPages} onChange={setPage} />
+      </div>
 
       <Modal
         open={!!selected}
         title={selected?.sector}
         onClose={() => setSelected(null)}
-        footer={
-          <button
-            className="rounded bg-sky-700 px-4 py-2 text-sm text-white hover:bg-sky-800"
-            onClick={() => setSelected(null)}
-          >
-            Cerrar
-          </button>
-        }
+        footer={<Button onClick={() => setSelected(null)}>Cerrar</Button>}
       >
         {selected && (
-          <p className="text-sm">
-            Río {selected.rio}: <StatusBadge status={selected.color} />
+          <p className="text-lg font-bold">
+            Río {selected.rio} · <StatusBadge status={selected.color} />
           </p>
         )}
       </Modal>
