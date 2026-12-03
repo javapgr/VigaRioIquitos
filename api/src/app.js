@@ -4,14 +4,28 @@ import { errorHandler, notFoundHandler } from './middlewares/errors.js';
 import { usersRouter } from './routes/users.routes.js';
 import { sectorsRouter } from './routes/sectors.routes.js';
 import { alertsRouter } from './routes/alerts.routes.js';
+import { statisticsRouter } from './routes/statistics.routes.js';
+import { reportsRouter } from './routes/reports.routes.js';
+import { env } from './config/env.js';
 
 export const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '1mb' }));
+app.use((req, res, next) => {
+  const origin = req.get('origin');
+  if (origin && env.corsOrigins.includes(origin)) res.set('Access-Control-Allow-Origin', origin);
+  res.set('Vary', 'Origin');
+  res.set('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+  res.set('Access-Control-Allow-Methods', 'GET,POST,PATCH,PUT,DELETE,OPTIONS');
+  if (req.method === 'OPTIONS') return res.sendStatus(204);
+  next();
+});
 app.get('/api/health', (_req, res) => res.json({ estado: 'ok' }));
 app.use('/api/auth', authRouter);
 app.use('/api/usuarios', usersRouter);
 app.use('/api/sectores', sectorsRouter);
 app.use('/api', alertsRouter);
+app.use('/api/estadisticas', statisticsRouter);
+app.use('/api/reportes', reportsRouter);
 app.use(notFoundHandler);
 app.use(errorHandler);
