@@ -23,6 +23,34 @@ test('el administrador ve estadísticas de la API y puede filtrar por río', asy
   await expect(page.getByText('Resumen por sector')).toBeVisible()
   await expect(page.getByText('Niveles diarios')).toBeVisible()
 
+  const porRio = Object.groupBy(estadisticas.lecturasRecientes, (lectura) => lectura.rio)
+  expect(Object.keys(porRio).length).toBeGreaterThan(0)
+  for (const [rio, lecturas] of Object.entries(porRio)) {
+    const grafico = page.getByRole('figure', { name: `Serie hidrológica del río ${rio}` })
+    await expect(grafico.locator('.recharts-line-dot')).toHaveCount(lecturas.length)
+    expect(lecturas.length).toBeLessThanOrEqual(15)
+  }
+
+  const barras = page.getByRole('figure', { name: 'Barras de reportes por tipo y estado' })
+  await expect(barras.locator('.recharts-bar')).toHaveCount(3)
+  const tipos = { inundacion: 'Inundación', desborde: 'Desborde', residuos: 'Residuos', otro: 'Otro' }
+  const estados = { pendiente: 'Pendiente', en_atencion: 'En atención', atendido: 'Atendido' }
+  const tablaReportes = page.getByRole('heading', { name: 'Reportes por tipo y estado' }).locator('..').getByRole('table')
+  for (const { tipo, estado, total } of estadisticas.reportesPorTipoEstado) {
+    const fila = tablaReportes.getByRole('row').filter({ has: page.getByRole('cell', { name: tipos[tipo], exact: true }) })
+      .filter({ has: page.getByRole('cell', { name: estados[estado], exact: true }) })
+    await expect(fila.getByRole('cell').last()).toHaveText(String(total))
+  }
+
+  const cardResumen = page.getByRole('heading', { name: 'Resumen por sector' }).locator('..')
+  const filas = cardResumen.locator('tbody tr')
+  const nombresOrdenados = (sentido) => [...estadisticas.resumen].sort((a, b) =>
+    sentido * (a.reportes_pendientes - b.reportes_pendientes) || a.sector_id - b.sector_id,
+  ).map((fila) => fila.sector)
+  await expect(filas.locator('td:first-child')).toHaveText(nombresOrdenados(-1))
+  await cardResumen.getByLabel('Ordenar por reportes pendientes').selectOption('asc')
+  await expect(filas.locator('td:first-child')).toHaveText(nombresOrdenados(1))
+
   const respuestaFiltrada = page.waitForResponse((filtered) =>
     filtered.url().includes('/api/estadisticas') &&
     filtered.url().includes('rio=Amazonas') &&
@@ -33,6 +61,8 @@ test('el administrador ve estadísticas de la API y puede filtrar por río', asy
   expect(filteredResponse.status()).toBe(200)
   const filtradas = (await filteredResponse.json()).estadisticas
   expect(filtradas.resumen.every((sector) => sector.rio === 'Amazonas')).toBe(true)
+  await expect(page.getByRole('figure', { name: /Serie hidrológica/ })).toHaveCount(1)
+  await expect(page.getByRole('figure', { name: 'Serie hidrológica del río Amazonas' })).toBeVisible()
 })
 
 test('los no administradores no pueden abrir vistas ni consultar estadísticas', async ({ page, request }) => {

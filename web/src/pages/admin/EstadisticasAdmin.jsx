@@ -6,17 +6,23 @@ import { consultarEstadisticas } from '../../services/estadisticas'
 import { formatearFechaApi } from '../../services/fecha'
 import { listarSectores } from '../../services/sectores'
 import { estadosReporte, tiposReporte } from '../../services/reportes'
+import { GraficoLecturas, GraficoReportes } from './GraficosEstadisticas'
 
 const colores = { roja: 'Roja', naranja: 'Naranja', amarilla: 'Amarilla' }
 
 export default function EstadisticasAdmin() {
   const [sectorId, setSectorId] = useState('')
   const [rio, setRio] = useState('')
+  const [ordenPendientes, setOrdenPendientes] = useState('desc')
   const consultar = useCallback((signal) => consultarEstadisticas({ sectorId: sectorId || undefined, rio: rio || undefined }, signal), [sectorId, rio])
   const consulta = useConsulta(consultar)
   const sectores = useConsulta(listarSectores)
   const rios = [...new Set((sectores.datos ?? []).map((sector) => sector.rio))].sort()
   const stats = consulta.datos
+  const sentido = ordenPendientes === 'asc' ? 1 : -1
+  const resumen = (stats?.resumen ?? []).toSorted((a, b) =>
+    sentido * (Number(a.reportes_pendientes) - Number(b.reportes_pendientes)) || a.sector_id - b.sector_id,
+  )
   const minutos = (valor) => valor == null ? '—' : `${Number(valor).toLocaleString('es-PE')} min`
 
   return (
@@ -58,7 +64,8 @@ export default function EstadisticasAdmin() {
                 </div>
               ))}</dl>
             </Card>
-            <Card title="Reportes por tipo y estado">
+            <Card title="Reportes por tipo y estado" className="min-w-0">
+              <GraficoReportes reportes={stats.reportesPorTipoEstado} />
               <Table rows={stats.reportesPorTipoEstado} columns={[
                 { key: 'tipo', header: 'Tipo', render: (fila) => tiposReporte[fila.tipo] },
                 { key: 'estado', header: 'Estado', render: (fila) => estadosReporte[fila.estado] },
@@ -73,13 +80,19 @@ export default function EstadisticasAdmin() {
               ]} />
             </Card>
             <Card title="Resumen por sector">
-              <Table rows={stats.resumen} columns={[
+              <Field as="select" name="ordenPendientes" label="Ordenar por reportes pendientes" className="mb-4"
+                value={ordenPendientes} onChange={(event) => setOrdenPendientes(event.target.value)}>
+                <option value="desc">De mayor a menor</option>
+                <option value="asc">De menor a mayor</option>
+              </Field>
+              <Table rows={resumen} columns={[
                 { key: 'sector', header: 'Sector' }, { key: 'rio', header: 'Río' },
                 { key: 'total_reportes', header: 'Reportes' }, { key: 'reportes_pendientes', header: 'Pendientes' },
                 { key: 'reportes_atendidos', header: 'Atendidos' }, { key: 'alertas_activas', header: 'Alertas' },
               ]} />
             </Card>
-            <Card title="Últimas 15 lecturas por río">
+            <Card title="Últimas 15 lecturas por río" className="min-w-0">
+              <GraficoLecturas lecturas={stats.lecturasRecientes} />
               <Table rows={stats.lecturasRecientes} columns={[
                 { key: 'rio', header: 'Río' }, { key: 'nivel', header: 'Nivel (m)' },
                 { key: 'medido_en', header: 'Medición', render: (fila) => formatearFechaApi(fila.medido_en) },
