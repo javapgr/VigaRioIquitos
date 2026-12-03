@@ -1,0 +1,21 @@
+import 'dotenv/config';
+import { z } from 'zod';
+
+const schema = z.object({
+  PORT: z.coerce.number().int().positive().default(3000),
+  DB_HOST: z.string().default('localhost'),
+  DB_PORT: z.coerce.number().int().positive().default(3306),
+  DB_USER: z.string().default('root'),
+  DB_PASSWORD: z.string().default(''),
+  DB_NAME: z.string().default('vigia_rio'),
+  JWT_SECRET: z.string().min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
+  JWT_EXPIRES_IN: z.string().default('2h')
+}).transform((value) => ({
+  port: value.PORT,
+  db: { host: value.DB_HOST, port: value.DB_PORT, user: value.DB_USER, password: value.DB_PASSWORD, database: value.DB_NAME },
+  jwt: { secret: value.JWT_SECRET, expiresIn: value.JWT_EXPIRES_IN }
+}));
+
+const parsed = schema.safeParse(process.env);
+if (!parsed.success) throw new Error(`Configuracion invalida: ${parsed.error.message}`);
+export const env = parsed.data;
