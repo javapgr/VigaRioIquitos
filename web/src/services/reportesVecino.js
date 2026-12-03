@@ -51,6 +51,10 @@ export function listarReportesVecino(usuario) {
 
 export function crearReporteVecino(usuario, datos) {
   const clave = obtenerClaveCuenta(usuario)
+  if (!clave) {
+    return { ok: false, error: 'No se pudo identificar tu cuenta. Revisa tu sesión e inténtalo de nuevo.' }
+  }
+
   const reportes = listarReportesVecino(usuario)
   const nuevo = {
     ...datos,
@@ -59,13 +63,10 @@ export function crearReporteVecino(usuario, datos) {
     creadoEn: new Date().toISOString(),
   }
 
-  if (clave) {
-    try {
-      localStorage.setItem(clave, JSON.stringify([nuevo, ...reportes]))
-    } catch {
-      // La vista conserva el reporte actual aunque el navegador no permita guardarlo.
-    }
+  try {
+    localStorage.setItem(clave, JSON.stringify([nuevo, ...reportes]))
+    return { ok: true, reporte: nuevo }
+  } catch {
+    return { ok: false, error: 'No se pudo guardar el reporte en este navegador. Tu texto sigue en el formulario; puedes reintentar.' }
   }
-
-  return nuevo
 }

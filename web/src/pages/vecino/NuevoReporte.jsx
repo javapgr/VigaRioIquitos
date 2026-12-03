@@ -20,12 +20,14 @@ export default function NuevoReporte() {
   const { usuario } = useAuth()
   const [formulario, setFormulario] = useState({ tipo: '', sector: '', detalleSector: '', descripcion: '' })
   const [reporteCreado, setReporteCreado] = useState(null)
+  const [errorGuardado, setErrorGuardado] = useState('')
   const [errorDescripcion, setErrorDescripcion] = useState('')
   const descripcionNormalizada = formulario.descripcion.normalize('NFC').trim().replace(/\s+/g, ' ')
 
   const cambiar = (event) => {
     setFormulario((actual) => ({ ...actual, [event.target.name]: event.target.value }))
     setReporteCreado(null)
+    setErrorGuardado('')
     if (event.target.name === 'descripcion') setErrorDescripcion('')
   }
 
@@ -39,12 +41,19 @@ export default function NuevoReporte() {
     const sector = formulario.detalleSector.trim()
       ? `${formulario.sector} · ${formulario.detalleSector.trim()}`
       : formulario.sector
-    const nuevo = crearReporteVecino(usuario, {
+    const resultado = crearReporteVecino(usuario, {
       tipo: formulario.tipo,
       sector,
       descripcion: descripcionNormalizada,
     })
-    setReporteCreado(nuevo)
+    if (!resultado.ok) {
+      setReporteCreado(null)
+      setErrorGuardado(resultado.error)
+      return
+    }
+
+    setErrorGuardado('')
+    setReporteCreado(resultado.reporte)
     setFormulario({ tipo: '', sector: '', detalleSector: '', descripcion: '' })
   }
 
@@ -64,6 +73,8 @@ export default function NuevoReporte() {
           <Link to="/vecino/reportes" className="underline underline-offset-4">Mis reportes</Link>.
         </Alert>
       )}
+
+      {errorGuardado && <Alert type="error">{errorGuardado}</Alert>}
 
       <Alert type="aviso">
         Este formulario es una demostración: el reporte se guarda en este navegador y no notifica a la brigada.
