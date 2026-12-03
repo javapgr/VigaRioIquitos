@@ -3,9 +3,19 @@ import { pool } from '../config/database.js';
 const reportColumns = 'r.id,r.usuario_id,r.sector_id,s.nombre sector,s.rio,r.tipo,r.descripcion,r.estado,r.creado_en,r.actualizado_en';
 
 export async function createReport({ usuarioId, sectorId, tipo, descripcion }) {
-  const [result] = await pool.execute('INSERT INTO reportes (usuario_id,sector_id,tipo,descripcion) VALUES (?,?,?,?)', [usuarioId, sectorId, tipo, descripcion]);
-  const [rows] = await pool.execute(`SELECT ${reportColumns} FROM reportes r JOIN sectores s ON s.id=r.sector_id WHERE r.id=?`, [result.insertId]);
-  return rows[0];
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const [result] = await connection.execute('INSERT INTO reportes (usuario_id,sector_id,tipo,descripcion) VALUES (?,?,?,?)', [usuarioId, sectorId, tipo, descripcion]);
+    const report = await findReport(result.insertId, connection);
+    await connection.commit();
+    return report;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
 }
 
 export async function listReports({ usuarioId, estado, tipo, sectorId, page, limit }) {
@@ -22,8 +32,8 @@ export async function listReports({ usuarioId, estado, tipo, sectorId, page, lim
   return { rows, total: count[0].total };
 }
 
-export async function findReport(id) {
-  const [rows] = await pool.execute(`SELECT ${reportColumns} FROM reportes r JOIN sectores s ON s.id=r.sector_id WHERE r.id=?`, [id]);
+export async function findReport(id, connection = pool) {
+  const [rows] = await connection.execute(`SELECT ${reportColumns} FROM reportes r JOIN sectores s ON s.id=r.sector_id WHERE r.id=?`, [id]);
   return rows[0] ?? null;
 }
 
@@ -43,8 +53,9 @@ export async function changeReportStatus({ reportId, actorId, estado, comentario
     if (!allowed[report.estado]?.includes(estado)) { await connection.rollback(); return { invalidTransition: true, current: report.estado }; }
     await connection.execute('UPDATE reportes SET estado=? WHERE id=?', [estado, reportId]);
     await connection.execute('INSERT INTO atenciones (reporte_id,atendido_por,estado_anterior,estado_nuevo,comentario) VALUES (?,?,?,?,?)', [reportId, actorId, report.estado, estado, comentario ?? null]);
+    const updatedReport = await findReport(reportId, connection);
     await connection.commit();
-    return { report: await findReport(reportId), previousStatus: report.estado };
+    return { report: updatedReport, previousStatus: report.estado };
   } catch (error) {
     await connection.rollback();
     throw error;
