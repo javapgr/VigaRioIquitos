@@ -181,13 +181,13 @@ Cada cambio parte de un issue, usa una rama desde `develop` y se entrega por Pul
 <table>
   <tr>
     <td align="center">
-      <a href="https://github.com/javapgr"><img src="https://avatars.githubusercontent.com/u/219924797?v=4&amp;s=144" alt="Avatar de javapgr" width="72" height="72"><br><strong>javapgr</strong></a><br>Integración, documentación y entrega
+      <a href="https://github.com/javapgr"><img src="https://avatars.githubusercontent.com/u/219924797?v=4&amp;s=144" alt="Avatar de javapgr" width="72" height="72"><br><strong>javapgr</strong></a><br>	Project Manager · QA Engineer · DevOps
     </td>
     <td align="center">
-      <a href="https://github.com/eduardosalinasurquia-sketch"><img src="https://avatars.githubusercontent.com/u/222551093?v=4&amp;s=144" alt="Avatar de eduardosalinasurquia-sketch" width="72" height="72"><br><strong>eduardosalinasurquia-sketch</strong></a><br>Backend, API y base de datos
+      <a href="https://github.com/eduardosalinasurquia-sketch"><img src="https://avatars.githubusercontent.com/u/222551093?v=4&amp;s=144" alt="Avatar de eduardosalinasurquia-sketch" width="72" height="72"><br><strong>eduardosalinasurquia-sketch</strong></a><br>Backend Developer · Database
     </td>
     <td align="center">
-      <a href="https://github.com/Maycol-Lozano"><img src="https://avatars.githubusercontent.com/u/325080603?v=4&amp;s=144" alt="Avatar de Maycol-Lozano" width="72" height="72"><br><strong>Maycol-Lozano</strong></a><br>Frontend e integración con la API
+      <a href="https://github.com/Maycol-Lozano"><img src="https://avatars.githubusercontent.com/u/325080603?v=4&amp;s=144" alt="Avatar de Maycol-Lozano" width="72" height="72"><br><strong>Maycol-Lozano</strong></a><br>Frontend Developer · API Integration
     </td>
   </tr>
 </table>
