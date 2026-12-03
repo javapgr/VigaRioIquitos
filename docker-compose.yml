@@ -1,0 +1,56 @@
+services:
+  db:
+    image: mysql:8.0
+    command: ["--default-time-zone=+00:00"]
+    environment:
+      MYSQL_DATABASE: vigia_rio
+      MYSQL_USER: vigia
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Define DB_ROOT_PASSWORD en .env}
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./db/01_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+      - ./db/02_seed.sql:/docker-entrypoint-initdb.d/02_seed.sql:ro
+      - ./db/03_views.sql:/docker-entrypoint-initdb.d/03_views.sql:ro
+      - ./db/04_migrations.sql:/docker-entrypoint-initdb.d/04_migrations.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql --protocol=tcp -h127.0.0.1 -u\"$$MYSQL_USER\" \"$$MYSQL_DATABASE\" -e 'SELECT 1 FROM v_resumen_sector LIMIT 1' >/dev/null"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [vigia]
+
+  api:
+    build: ./api
+    environment:
+      DB_HOST: db
+      DB_NAME: vigia_rio
+      DB_USER: vigia
+      DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
+      DB_TIME_ZONE: "-05:00"
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => { if (!r.ok) process.exit(1) }).catch(() => process.exit(1))"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [vigia]
+
+  web:
+    build: ./web
+    ports:
+      - "8080:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks: [vigia]
+
+networks:
+  vigia:
+
+volumes:
+  db-data:
