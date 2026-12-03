@@ -257,6 +257,10 @@ routes/       RutaProtegida, AppRoutes
 
 ## Cómo levantar con Docker
 
+Instala Git, Docker Engine o Docker Desktop y Docker Compose v2. Antes de arrancar, edita el `.env` de la raíz con valores locales para `DB_ROOT_PASSWORD`, `DB_PASSWORD` y `JWT_SECRET`. Usa contraseñas distintas y un secreto JWT de al menos 16 caracteres.
+
+Consulta la [arquitectura del monorepo](docs/ARCHITECTURE.md), los [estándares de desarrollo](docs/CODING_STANDARDS.md) y la [guía de pruebas](tests/README.md).
+
 ```bash
 git clone https://github.com/javapgr/VigaRioIquitos.git
 cd VigaRioIquitos
