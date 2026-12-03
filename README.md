@@ -136,3 +136,11 @@ Antes del push, confirmar que `git status` esté limpio y que el commit contenga
 | BE-04 Reportes y atenciones | Pendiente | — |
 | BE-05 Administración y estadísticas | Pendiente | — |
 
+## Flujo vigente de revisión
+
+El flujo vigente está en [BACKEND_WORKFLOW.md](BACKEND_WORKFLOW.md). Cada tarea
+se publica en su rama específica, se prueba, se envía mediante Pull Request a
+`develop`, se vincula con su Issue y queda pendiente de revisión de código y QA
+antes de integrarse. La tabla anterior es histórica y no representa por sí sola
+el estado de aprobación.
+

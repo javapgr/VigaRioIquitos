@@ -43,3 +43,16 @@ Después se abre el Pull Request hacia `develop`, se vincula el Issue y se avisa
 
 El detalle completo de arquitectura y criterios también está en [README.md](README.md).
 
+## Evidencia para revisión y QA
+
+Cada Pull Request debe incluir el SHA probado, comandos ejecutados y resultado.
+Para cambios de base de datos se debe indicar la versión de MySQL, ejecutar en
+orden `01_schema.sql`, `02_seed.sql` y `03_views.sql`, e informar conteos y
+consultas de verificación. Los casos que no puedan ejecutarse por falta de
+MySQL, Docker u otro servicio deben quedar identificados como pendientes, sin
+presentarse como pruebas exitosas.
+
+Los contratos de error, filtros, permisos y unidad de lectura deben mantenerse
+documentados antes de que Frontend dependa de ellos. Los cambios de contrato
+requieren actualizar las pruebas y la documentación en el mismo Pull Request.
+
