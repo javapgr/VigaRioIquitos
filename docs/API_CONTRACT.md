@@ -2,7 +2,7 @@
 
 ## Estadísticas
 
-Las fechas de respuesta se serializan como instantes UTC ISO-8601 (`Z`). `medido_en` conserva milisegundos (`DATETIME(3)`) y el POST/GET de lecturas representa el mismo instante. Los campos `creado_en`, `actualizado_en`, `atendido_en` y `creada_en` siguen el mismo DTO.
+Las fechas de respuesta se serializan como instantes UTC ISO-8601 (`Z`). `medido_en` conserva milisegundos (`DATETIME(3)`) y el POST/GET de lecturas representa el mismo instante. Los campos `creado_en`, `actualizado_en`, `atendido_en` y `creada_en` son TIMESTAMP y se convierten de la zona de sesión a UTC. `medido_en` y `resumen[].ultima_lectura` representan el DATETIME almacenado en UTC. `niveles[].fecha` es una fecha de calendario (`YYYY-MM-DD`).
 
 `GET /api/lecturas` acepta `rio`, `sectorId`, `desde` y `hasta`; `sectorId` devuelve únicamente lecturas de ese sector y una coincidencia inexistente devuelve `[]`. Las lecturas sin sector solo aparecen cuando no se aplica ese filtro.
 

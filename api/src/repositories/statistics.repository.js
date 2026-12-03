@@ -1,5 +1,5 @@
 import { pool } from '../config/database.js';
-import { mapDateFields } from '../utils/dates.js';
+import { mapUtcDateTimeFields } from '../utils/dates.js';
 
 export async function getStatistics({ sectorId, rio }) {
   const [resumen, alertasPorColor, reportesPendientes, atendidosHoy, niveles, lecturasRecientes, reportesPorTipo, reportesPorEstado, reportesPorTipoEstado, promedioAtencionPorTipo, promedioAtencion] = await Promise.all([
@@ -16,12 +16,12 @@ export async function getStatistics({ sectorId, rio }) {
     pool.execute("SELECT ROUND(AVG(TIMESTAMPDIFF(MINUTE,r.creado_en,a.atendido_en)),2) promedio_minutos FROM reportes r JOIN (SELECT reporte_id,MIN(atendido_en) atendido_en FROM atenciones GROUP BY reporte_id) a ON a.reporte_id=r.id")
   ]);
   return {
-    resumen: resumen[0],
+    resumen: resumen[0].map((row) => mapUtcDateTimeFields(row, ['ultima_lectura'])),
     alertasPorColor: alertasPorColor[0],
     reportesPendientes: reportesPendientes[0][0].total,
     atendidosHoy: atendidosHoy[0][0].total,
     niveles: niveles[0],
-    lecturasRecientes: lecturasRecientes[0].map((row) => mapDateFields(row, ['medido_en'])),
+    lecturasRecientes: lecturasRecientes[0].map((row) => mapUtcDateTimeFields(row, ['medido_en'])),
     reportesPorTipo: reportesPorTipo[0],
     reportesPorEstado: reportesPorEstado[0],
     reportesPorTipoEstado: reportesPorTipoEstado[0],

@@ -1,12 +1,11 @@
 import { pool } from '../config/database.js';
-import { mapDateFields } from '../utils/dates.js';
 
 const reportColumns = 'r.id,r.usuario_id,r.sector_id,s.nombre sector,s.rio,r.tipo,r.descripcion,r.estado,r.creado_en,r.actualizado_en';
 
 export async function createReport({ usuarioId, sectorId, tipo, descripcion }) {
   const [result] = await pool.execute('INSERT INTO reportes (usuario_id,sector_id,tipo,descripcion) VALUES (?,?,?,?)', [usuarioId, sectorId, tipo, descripcion]);
   const [rows] = await pool.execute(`SELECT ${reportColumns} FROM reportes r JOIN sectores s ON s.id=r.sector_id WHERE r.id=?`, [result.insertId]);
-  return rows[0] ? mapDateFields(rows[0], ['creado_en', 'actualizado_en']) : undefined;
+  return rows[0];
 }
 
 export async function listReports({ usuarioId, estado, tipo, sectorId, page, limit }) {
@@ -20,17 +19,17 @@ export async function listReports({ usuarioId, estado, tipo, sectorId, page, lim
   const offset = (page - 1) * limit;
   const [rows] = await pool.execute(`SELECT ${reportColumns} FROM reportes r JOIN sectores s ON s.id=r.sector_id${where} ORDER BY r.creado_en DESC LIMIT ? OFFSET ?`, [...values, limit, offset]);
   const [count] = await pool.execute(`SELECT COUNT(*) total FROM reportes r${where}`, values);
-  return { rows: rows.map((row) => mapDateFields(row, ['creado_en', 'actualizado_en'])), total: count[0].total };
+  return { rows, total: count[0].total };
 }
 
 export async function findReport(id) {
   const [rows] = await pool.execute(`SELECT ${reportColumns} FROM reportes r JOIN sectores s ON s.id=r.sector_id WHERE r.id=?`, [id]);
-  return rows[0] ? mapDateFields(rows[0], ['creado_en', 'actualizado_en']) : null;
+  return rows[0] ?? null;
 }
 
 export async function listAttentions(reportId) {
   const [rows] = await pool.execute('SELECT a.id,a.reporte_id,a.atendido_por,u.nombre atendido_por_nombre,a.estado_anterior,a.estado_nuevo,a.comentario,a.atendido_en FROM atenciones a JOIN usuarios u ON u.id=a.atendido_por WHERE a.reporte_id=? ORDER BY a.atendido_en ASC', [reportId]);
-  return rows.map((row) => mapDateFields(row, ['atendido_en']));
+  return rows;
 }
 
 export async function changeReportStatus({ reportId, actorId, estado, comentario }) {

@@ -109,15 +109,92 @@ suite('QA-BE-002: regresiones de integracion MySQL 8', () => {
     expect(denied.headers['access-control-allow-origin']).toBeUndefined();
   });
 
-  it('conserva exactamente el instante enviado entre POST y GET', async () => {
-    const sent = '2026-01-15T12:34:56.789-05:00';
-    const created = await request(app).post('/api/lecturas').set('Authorization', `Bearer ${adminToken}`).send({ rio: 'Amazonas', nivel: 4, medidoEn: sent, fuente: 'qa-be-002-instant' });
-    expect(created.status).toBe(201);
-    const id = created.body.resultado.lecturaId;
-    const history = await request(app).get('/api/lecturas?rio=Amazonas').set('Authorization', `Bearer ${adminToken}`);
-    const row = history.body.lecturas.find((reading) => reading.id === id);
-    expect(row.medido_en).toBe('2026-01-15T17:34:56.789Z');
-    expect(new Date(row.medido_en).getTime()).toBe(new Date(sent).getTime());
+  it('preserva DATETIME UTC en lecturas y convierte el TIMESTAMP de alertas desde la sesión', async () => {
+    const sent = '2035-01-15T12:34:56.789-05:00';
+    const instant = new Date(sent).toISOString();
+    const headers = { Authorization: `Bearer ${adminToken}` };
+    const river = `QA-fechas-${suffix}`;
+    const [sector] = await pool.execute(
+      "INSERT INTO sectores (nombre,distrito,rio,cota) VALUES (?,'Iquitos',?,117)",
+      [river, river]
+    );
+    const sectorId = sector.insertId;
+    try {
+      const created = await request(app).post('/api/lecturas').set(headers)
+        .send({ rio: river, sectorId, nivel: 150, medidoEn: sent, fuente: 'qa-be-002-instant' }).expect(201);
+      const id = created.body.resultado.lecturaId;
+
+      const history = await request(app).get(`/api/lecturas?sectorId=${sectorId}`).set(headers).expect(200);
+      expect(history.body.lecturas.find((row) => row.id === id).medido_en).toBe(instant);
+
+      const { body: { estadisticas } } = await request(app).get(`/api/estadisticas?rio=${river}`).set(headers).expect(200);
+      expect(estadisticas.lecturasRecientes.find((row) => row.id === id).medido_en).toBe(instant);
+      expect(estadisticas.resumen.find((row) => row.sector_id === sectorId).ultima_lectura).toBe(instant);
+      expect(estadisticas.niveles.some((row) => row.fecha === '2035-01-15')).toBe(true);
+
+      const { body: { alertas } } = await request(app).get('/api/alertas').set(headers).expect(200);
+      const alert = alertas.find((row) => row.lectura_id === id);
+      const [[stored]] = await pool.execute('SELECT UNIX_TIMESTAMP(creada_en) epoch FROM alertas WHERE id=?', [alert.id]);
+      expect(alert.creada_en).toBe(new Date(stored.epoch * 1000).toISOString());
+    } finally {
+      await pool.execute('DELETE FROM alertas WHERE sector_id=?', [sectorId]);
+      await pool.execute('DELETE FROM lecturas_nivel WHERE sector_id=?', [sectorId]);
+      await pool.execute('DELETE FROM sectores WHERE id=?', [sectorId]);
+    }
+  });
+
+  it('devuelve en UTC todas las fechas de los reportes y del historial de atención', async () => {
+    const headers = { Authorization: `Bearer ${vecinoAToken}` };
+    const created = await request(app).post('/api/reportes').set(headers)
+      .send({ sectorId: 1, tipo: 'otro', descripcion: 'Reporte con fechas UTC' }).expect(201);
+    const { id } = created.body.reporte;
+    const readStoredDates = async () => {
+      const [[row]] = await pool.execute(
+        'SELECT UNIX_TIMESTAMP(creado_en) creado, UNIX_TIMESTAMP(actualizado_en) actualizado FROM reportes WHERE id=?',
+        [id]
+      );
+      return {
+        creado_en: new Date(row.creado * 1000).toISOString(),
+        actualizado_en: new Date(row.actualizado * 1000).toISOString()
+      };
+    };
+    expect(created.body.reporte).toMatchObject(await readStoredDates());
+
+    const brigadista = await login('brigadista01@vigiar.io');
+    const transition = await request(app).patch(`/api/reportes/${id}/estado`)
+      .set('Authorization', `Bearer ${brigadista}`).send({ estado: 'en_atencion' }).expect(200);
+    const expected = await readStoredDates();
+    expect(transition.body.reporte).toMatchObject(expected);
+    const detail = await request(app).get(`/api/reportes/${id}`).set(headers).expect(200);
+    expect(detail.body.reporte).toMatchObject(expected);
+    const list = await request(app).get('/api/reportes?limit=100').set(headers).expect(200);
+    expect(list.body.reportes.find((row) => row.id === id)).toMatchObject(expected);
+
+    const history = await request(app).get(`/api/reportes/${id}/atenciones`).set(headers).expect(200);
+    const [attention] = history.body.atenciones;
+    const [[stored]] = await pool.execute('SELECT UNIX_TIMESTAMP(atendido_en) epoch FROM atenciones WHERE id=?', [attention.id]);
+    expect(attention.atendido_en).toBe(new Date(stored.epoch * 1000).toISOString());
+  });
+
+  it('conserva el corte diario de Lima con un servidor MySQL UTC', async () => {
+    const created = await request(app).post('/api/reportes').set('Authorization', `Bearer ${vecinoAToken}`)
+      .send({ sectorId: 1, tipo: 'otro', descripcion: 'Reporte para corte diario de Lima' }).expect(201);
+    const [[brigadista]] = await pool.execute('SELECT id FROM usuarios WHERE email=?', ['brigadista01@vigiar.io']);
+    const [[boundary]] = await pool.execute(
+      "SELECT TIMESTAMPDIFF(SECOND, '1970-01-01', DATE(UTC_TIMESTAMP() - INTERVAL 5 HOUR) + INTERVAL 5 HOUR) epoch"
+    );
+    await pool.execute(
+      "INSERT INTO atenciones (reporte_id,atendido_por,estado_anterior,estado_nuevo,atendido_en) VALUES (?,?,'en_atencion','atendido',FROM_UNIXTIME(?)), (?,?,'en_atencion','atendido',FROM_UNIXTIME(?))",
+      [created.body.reporte.id, brigadista.id, boundary.epoch - 1, created.body.reporte.id, brigadista.id, boundary.epoch]
+    );
+    await expect.poll(async () => {
+      const stats = await request(app).get('/api/estadisticas').set('Authorization', `Bearer ${adminToken}`).expect(200);
+      const [[expected]] = await pool.execute(
+        "SELECT COUNT(*) total FROM atenciones WHERE estado_nuevo='atendido' AND UNIX_TIMESTAMP(atendido_en)>=? AND UNIX_TIMESTAMP(atendido_en)<?",
+        [boundary.epoch, boundary.epoch + 86400]
+      );
+      return stats.body.estadisticas.atendidosHoy - expected.total;
+    }).toBe(0);
   });
 
   it('mantiene aislamiento de reportes entre vecinos', async () => {

@@ -44,7 +44,10 @@ integration('integracion critica con MySQL', () => {
     const perfil = await request(app).get('/api/auth/perfil').set('Authorization', `Bearer ${vecinoToken}`);
     expect(perfil.status).toBe(200);
     expect(perfil.body.usuario.email).toBe(email);
-
+    const [[stored]] = await pool.execute('SELECT UNIX_TIMESTAMP(creado_en) epoch FROM usuarios WHERE email=?', [email]);
+    const createdAt = new Date(stored.epoch * 1000).toISOString();
+    expect(login.body.usuario.creado_en).toBe(createdAt);
+    expect(perfil.body.usuario.creado_en).toBe(createdAt);
   });
 
   it('aplica autenticacion y autorizacion', async () => {
@@ -60,6 +63,14 @@ integration('integracion critica con MySQL', () => {
     const todos = await request(app).get('/api/usuarios').set('Authorization', `Bearer ${adminToken}`);
     expect(todos.status).toBe(200);
     expect(todos.body.usuarios.length).toBeGreaterThanOrEqual(13);
+    const [[stored]] = await pool.execute(
+      'SELECT UNIX_TIMESTAMP(creado_en) creado, UNIX_TIMESTAMP(actualizado_en) actualizado FROM usuarios WHERE email=?',
+      [email]
+    );
+    expect(todos.body.usuarios.find((usuario) => usuario.email === email)).toMatchObject({
+      creado_en: new Date(stored.creado * 1000).toISOString(),
+      actualizado_en: new Date(stored.actualizado * 1000).toISOString()
+    });
 
     const activos = await request(app).get('/api/usuarios?activo=true').set('Authorization', `Bearer ${adminToken}`);
     expect(activos.status).toBe(200);
@@ -103,6 +114,8 @@ integration('integracion critica con MySQL', () => {
     expect(actualizado.status).toBe(200);
     expect(Number(actualizado.body.sector.cota)).toBeCloseTo(Number(sector.cota) + 0.01, 5);
     expect(actualizado.body.sector.nombre).toBe(sector.nombre);
+    const [[stored]] = await pool.execute('SELECT UNIX_TIMESTAMP(creado_en) epoch FROM sectores WHERE id=?', [sector.id]);
+    expect(actualizado.body.sector.creado_en).toBe(new Date(stored.epoch * 1000).toISOString());
   });
 
   it('crea, filtra y transiciona reportes registrando atenciones', async () => {
