@@ -19,7 +19,7 @@ Este archivo define el flujo obligatorio para implementar y entregar el backend 
 
 ```text
 Seleccionar tarea → implementar → probar → revisar criterios → revisión de código
-→ corregir observaciones → commit convencional → push a Backend-Developer
+→ corregir observaciones → commit convencional → push a la rama de tarea → Pull Request a develop
 ```
 
 Comandos de entrega:
@@ -103,6 +103,19 @@ Desde `api/`, con MySQL y el entorno local configurados:
 npm run dev
 npm test
 ```
+
+Para ejecutar las pruebas críticas de integración con MySQL 8 en una base
+temporal inicializada con `db/01_schema.sql`, `db/02_seed.sql` y
+`db/03_views.sql`, configurar las variables `DB_*` y ejecutar:
+
+```powershell
+$env:RUN_DB_TESTS = 'true'
+npm test
+```
+
+Estas pruebas cubren persistencia de registro/login/perfil, permisos de
+administración, listado de usuarios con y sin filtros, y PATCH parcial de
+sectores. Si `RUN_DB_TESTS` no está activo, la suite unitaria no requiere MySQL.
 
 Probar también en Postman con Bearer token los permisos, errores, validaciones, transacciones y rollback de la tarea.
 
