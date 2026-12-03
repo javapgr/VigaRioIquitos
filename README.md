@@ -135,4 +135,47 @@ Antes del push, confirmar que `git status` esté limpio y que el commit contenga
 | BE-03 Sectores y alertas | Pendiente | — |
 | BE-04 Reportes y atenciones | Pendiente | — |
 | BE-05 Administración y estadísticas | Pendiente | — |
++
+## Ramas por tarea
+
+Cada tarea debe trabajarse y publicarse únicamente en la rama que le corresponde.
+
+| Rama | Tarea |
+|---|---|
+| `feature/backend-setup` | BE-01 · Node.js y Express |
+| `feature/database-schema` | Base de datos MySQL |
+| `feature/auth-api` | Autenticación JWT |
+| `feature/users-api` | Gestión de usuarios |
+| `feature/reports-api` | Gestión de reportes |
+| `feature/alert-engine` | Motor de alertas |
+| `feature/attention-api` | Gestión de atenciones |
+| `feature/statistics-api` | Estadísticas |
+
+## Entrega por rama
+
+Para cada tarea:
+
+1. Cambiar a la rama específica.
+2. Actualizarla desde el remoto.
+3. Implementar únicamente esa tarea.
+4. Ejecutar pruebas y revisar criterios de aceptación.
+5. Crear un commit en español con Conventional Commits.
+6. Subir el commit a la misma rama específica.
+7. Abrir un Pull Request hacia `feature/backend` o la rama de integración acordada.
+
+Ejemplo:
+
+```powershell
+git switch feature/database-schema
+git pull --ff-only origin feature/database-schema
+# implementar, probar y revisar
+git add db/
+git commit -m "feat(db): implementar esquema de base de datos"
+git push origin feature/database-schema
+```
+
+Cada tarea terminada debe tener su propio commit y revisión en la rama indicada.
+No subir directamente una tarea a `feature/backend`, salvo cambios de integración
+o coordinación del equipo.
+
 
