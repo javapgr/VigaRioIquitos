@@ -10,6 +10,7 @@ import GuiaEstilos from '../pages/public/GuiaEstilos'
 import Login from '../pages/public/Login'
 import Registro from '../pages/public/Registro'
 import SinPermiso from '../pages/public/SinPermiso'
+import AdminDashboard from '../pages/admin/AdminDashboard'
 
 export default function AppRoutes() {
   return (
@@ -39,7 +40,7 @@ export default function AppRoutes() {
 
       <Route element={<RutaProtegida roles={['admin', 'pm_qa']} />}>
         <Route element={<AdminLayout />}>
-          <Route path="/admin" element={<Placeholder title="Panel de administración" task="el panel administrador" />} />
+          <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/sectores" element={<Placeholder title="Sectores" task="el panel administrador" />} />
           <Route path="/admin/usuarios" element={<Placeholder title="Usuarios" task="el panel administrador" />} />
           <Route path="/admin/lecturas" element={<Placeholder title="Lecturas por río" task="el panel administrador" />} />
