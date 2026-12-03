@@ -1,130 +1,83 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Button, Card, Field } from '../../components'
-import { crearReporteVecino } from '../../services/reportesVecino'
-import useAuth from '../../hooks/useAuth'
-
-const TIPOS = [
-  'Inundación de vivienda',
-  'Vía inundada',
-  'Vivienda afectada',
-  'Solicitud de agua potable',
-  'Solicitud de víveres',
-  'Evacuación',
-  'Otro',
-]
-
-const SECTORES = ['Belén', 'Punchana', 'San Juan', 'Iquitos']
+import useConsulta from '../../hooks/useConsulta'
+import { crearReporte, tiposReporte } from '../../services/reportes'
+import { listarSectores } from '../../services/sectores'
 
 export default function NuevoReporte() {
-  const { usuario } = useAuth()
-  const [formulario, setFormulario] = useState({ tipo: '', sector: '', detalleSector: '', descripcion: '' })
-  const [reporteCreado, setReporteCreado] = useState(null)
-  const [errorGuardado, setErrorGuardado] = useState('')
+  const sectores = useConsulta(listarSectores)
+  const [formulario, setFormulario] = useState({ tipo: '', sectorId: '', descripcion: '' })
+  const [reporte, setReporte] = useState(null)
+  const [error, setError] = useState('')
   const [errorDescripcion, setErrorDescripcion] = useState('')
-  const descripcionNormalizada = formulario.descripcion.normalize('NFC').trim().replace(/\s+/g, ' ')
+  const [guardando, setGuardando] = useState(false)
+  const envio = useRef(false)
 
-  const cambiar = (event) => {
-    setFormulario((actual) => ({ ...actual, [event.target.name]: event.target.value }))
-    setReporteCreado(null)
-    setErrorGuardado('')
-    if (event.target.name === 'descripcion') setErrorDescripcion('')
+  function cambiar(event) {
+    const { name, value } = event.target
+    setFormulario((actual) => ({ ...actual, [name]: value }))
+    setReporte(null)
+    setError('')
+    if (name === 'descripcion') setErrorDescripcion('')
   }
 
-  const enviar = (event) => {
+  async function enviar(event) {
     event.preventDefault()
-    if (descripcionNormalizada.length < 10 || descripcionNormalizada.length > 500) {
-      setErrorDescripcion('Escribe entre 10 y 500 caracteres útiles para el reporte.')
+    if (envio.current) return
+    const descripcion = formulario.descripcion.trim()
+    if (descripcion.length < 10 || descripcion.length > 2000) {
+      setErrorDescripcion('Escribe entre 10 y 2000 caracteres.')
       return
     }
 
-    const sector = formulario.detalleSector.trim()
-      ? `${formulario.sector} · ${formulario.detalleSector.trim()}`
-      : formulario.sector
-    const resultado = crearReporteVecino(usuario, {
-      tipo: formulario.tipo,
-      sector,
-      descripcion: descripcionNormalizada,
-    })
-    if (!resultado.ok) {
-      setReporteCreado(null)
-      setErrorGuardado(resultado.error)
-      return
+    envio.current = true
+    setGuardando(true)
+    setError('')
+    try {
+      const creado = await crearReporte({ ...formulario, sectorId: Number(formulario.sectorId), descripcion })
+      setReporte(creado)
+      setFormulario({ tipo: '', sectorId: '', descripcion: '' })
+    } catch (fallo) {
+      const status = fallo.response?.status
+      setError(status && status < 500
+        ? fallo.mensaje ?? 'El servidor rechazó el reporte.'
+        : 'No se pudo confirmar el envío. Consulta Mis reportes antes de reintentar.')
+    } finally {
+      envio.current = false
+      setGuardando(false)
     }
-
-    setErrorGuardado('')
-    setReporteCreado(resultado.reporte)
-    setFormulario({ tipo: '', sector: '', detalleSector: '', descripcion: '' })
   }
 
+  const disponibles = (sectores.datos ?? []).filter((sector) => Number(sector.activo) === 1)
   return (
     <div className="mx-auto max-w-3xl space-y-6">
       <header className="border-b-[3px] border-selva pb-5">
-        <p className="font-extrabold uppercase tracking-[0.15em]">Voz del barrio</p>
-        <h1 className="titular mt-2 text-4xl md:text-5xl">Nuevo reporte</h1>
-        <p className="mt-3 max-w-2xl font-semibold">
-          Cuéntanos qué está pasando en tu zona. Esta demostración guarda el reporte en este navegador para que puedas revisar la interfaz.
-        </p>
+        <h1 className="titular text-4xl md:text-5xl">Nuevo reporte</h1>
+        <p className="mt-3 font-semibold">Describe la incidencia y selecciona el sector donde ocurre.</p>
       </header>
-
-      {reporteCreado && (
-        <Alert type="ok">
-          Reporte {reporteCreado.id} guardado en esta vista de demostración. Puedes revisar su estado en{' '}
-          <Link to="/vecino/reportes" className="underline underline-offset-4">Mis reportes</Link>.
-        </Alert>
-      )}
-
-      {errorGuardado && <Alert type="error">{errorGuardado}</Alert>}
-
-      <Alert type="aviso">
-        Este formulario es una demostración: el reporte se guarda en este navegador y no notifica a la brigada.
-      </Alert>
-
-      <Card title="Cuéntanos lo que ocurre" className="!shadow-duro-sm">
+      {reporte && <Alert type="ok">Reporte #{reporte.id} enviado. <Link to={`/vecino/reportes/${reporte.id}`} className="underline">Ver reporte e historial</Link></Alert>}
+      {error && <Alert type="error">{error}</Alert>}
+      {sectores.error && <Alert type="error">{sectores.error} <Button variant="plain" onClick={sectores.recargar}>Reintentar sectores</Button></Alert>}
+      {sectores.datos && !disponibles.length && <Alert type="aviso">No hay sectores activos para registrar reportes.</Alert>}
+      <Card title="Datos del reporte" className="!shadow-duro-sm">
         <form onSubmit={enviar} className="grid gap-5">
-          <p className="text-sm font-bold">Los campos marcados son necesarios para enviar el reporte.</p>
-
-          <Field as="select" label="Tipo de incidencia" name="tipo" value={formulario.tipo} onChange={cambiar} required>
-            <option value="">Selecciona una opción</option>
-            {TIPOS.map((tipo) => <option key={tipo} value={tipo}>{tipo}</option>)}
-          </Field>
-
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field as="select" label="Distrito" name="sector" value={formulario.sector} onChange={cambiar} required>
-              <option value="">Selecciona un distrito</option>
-              {SECTORES.map((sector) => <option key={sector} value={sector}>{sector}</option>)}
+            <Field as="select" label="Tipo de incidencia" name="tipo" value={formulario.tipo} onChange={cambiar} disabled={guardando} required>
+              <option value="">Selecciona una opción</option>
+              {Object.entries(tiposReporte).map(([valor, etiqueta]) => <option key={valor} value={valor}>{etiqueta}</option>)}
             </Field>
-            <Field
-              label="Barrio o referencia"
-              name="detalleSector"
-              value={formulario.detalleSector}
-              onChange={cambiar}
-              placeholder="Ej. cerca del mercado"
-              maxLength={80}
-            />
+            <Field as="select" label="Sector" name="sectorId" value={formulario.sectorId} onChange={cambiar} required disabled={guardando || !disponibles.length}>
+              <option value="">{sectores.cargando ? 'Cargando sectores…' : 'Selecciona un sector'}</option>
+              {disponibles.map((sector) => <option key={sector.id} value={sector.id}>{sector.nombre} · {sector.distrito}</option>)}
+            </Field>
           </div>
-
-          <Field
-            as="textarea"
-            label="Descripción"
-            name="descripcion"
-            value={formulario.descripcion}
-            onChange={cambiar}
-            placeholder="Describe la situación y cómo afecta a tu zona. No incluyas datos personales."
-            maxLength={500}
-            required
-            error={errorDescripcion}
-          />
-          <p className="-mt-4 text-right text-sm font-bold">{descripcionNormalizada.length}/500 caracteres útiles</p>
-
-          <div className="flex flex-col gap-3 border-t-2 border-selva pt-5 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm font-semibold">Si hay peligro inmediato, busca un lugar seguro y avisa a emergencias.</p>
-            <Button type="submit" className="w-full sm:w-auto">Enviar reporte</Button>
-          </div>
+          <Field as="textarea" label="Descripción" name="descripcion" value={formulario.descripcion} onChange={cambiar} disabled={guardando}
+            placeholder="Describe la situación. Evita incluir datos personales." maxLength={2000} required error={errorDescripcion} />
+          <Button type="submit" disabled={guardando || !disponibles.length}>{guardando ? 'Enviando…' : 'Enviar reporte'}</Button>
         </form>
       </Card>
-
-      <p className="text-sm font-bold">¿Ya enviaste uno? <Link to="/vecino/reportes" className="underline underline-offset-4">Consulta el estado de tus reportes</Link>.</p>
+      <Link to="/vecino/reportes" className="font-bold underline">Mis reportes</Link>
     </div>
   )
 }

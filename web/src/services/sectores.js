@@ -1,7 +1,7 @@
 import api from './api'
 
-export async function listarSectores() {
-  const { data } = await api.get('/sectores')
+export async function listarSectores(signal) {
+  const { data } = await api.get('/sectores', { signal })
   return data.sectores ?? []
 }
 

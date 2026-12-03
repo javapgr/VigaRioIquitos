@@ -228,6 +228,21 @@ npm run dev
 
 Abre http://localhost:5173. El proxy de Vite envía `/api` a http://localhost:3000.
 
+### Pruebas funcionales del Frontend
+
+Con las rutas de reportes, atenciones y estadísticas disponibles en la API y
+una base MySQL de pruebas inicializada y la API escuchando en el puerto 3000, instala Chromium con
+`npx playwright install chromium` y ejecuta desde `web/`:
+
+```bash
+npm run test:e2e
+```
+
+Las pruebas usan cuentas semilla de admin y brigadista, y crean usuarios y
+reportes de prueba. Ejecútalas únicamente contra una base descartable.
+Si la API escucha en otro puerto, define `VIGIA_API_TARGET`. Puedes ejecutar la
+suite a 390 × 844 con `E2E_MOBILE=true`.
+
 ### Estructura de `web/src`
 
 ```

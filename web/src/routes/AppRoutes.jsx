@@ -14,11 +14,10 @@ import AdminDashboard from '../pages/admin/AdminDashboard'
 import Sectores from '../pages/admin/Sectores'
 import Usuarios from '../pages/admin/Usuarios'
 import Lecturas from '../pages/admin/Lecturas'
-import BandejaReportes from '../pages/brigadista/BandejaReportes'
-import DetalleReporte from '../pages/brigadista/DetalleReporte'
+import ListaReportes from '../pages/reportes/ListaReportes'
+import DetalleReporte from '../pages/reportes/DetalleReporte'
 import NuevaLectura from '../pages/brigadista/NuevaLectura'
 import NuevoReporte from '../pages/vecino/NuevoReporte'
-import MisReportes from '../pages/vecino/MisReportes'
 
 export default function AppRoutes() {
   return (
@@ -34,14 +33,15 @@ export default function AppRoutes() {
       <Route element={<RutaProtegida roles={['vecino']} />}>
         <Route element={<VecinoLayout />}>
           <Route path="/vecino/reportes/nuevo" element={<NuevoReporte />} />
-          <Route path="/vecino/reportes" element={<MisReportes />} />
+          <Route path="/vecino/reportes" element={<ListaReportes key="vecino" base="/vecino/reportes" titulo="Mis reportes" vecino />} />
+          <Route path="/vecino/reportes/:id" element={<DetalleReporte volver="/vecino/reportes" />} />
         </Route>
       </Route>
 
       <Route element={<RutaProtegida roles={['brigadista']} />}>
         <Route element={<BrigadistaLayout />}>
-          <Route path="/brigadista/reportes" element={<BandejaReportes />} />
-          <Route path="/brigadista/reportes/:id" element={<DetalleReporte />} />
+          <Route path="/brigadista/reportes" element={<ListaReportes key="brigadista" base="/brigadista/reportes" titulo="Bandeja de reportes" />} />
+          <Route path="/brigadista/reportes/:id" element={<DetalleReporte volver="/brigadista/reportes" brigadista />} />
           <Route path="/brigadista/lecturas/nueva" element={<NuevaLectura />} />
         </Route>
       </Route>
@@ -51,6 +51,8 @@ export default function AppRoutes() {
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/sectores" element={<Sectores />} />
           <Route element={<RutaProtegida roles={['admin']} />}>
+            <Route path="/admin/reportes" element={<ListaReportes key="admin" base="/admin/reportes" titulo="Reportes ciudadanos" />} />
+            <Route path="/admin/reportes/:id" element={<DetalleReporte volver="/admin/reportes" />} />
             <Route path="/admin/usuarios" element={<Usuarios />} />
           </Route>
           <Route path="/admin/lecturas" element={<Lecturas />} />
