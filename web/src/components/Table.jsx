@@ -2,7 +2,7 @@
  * columns: [{ key, header, render?(row) }]
  * Maneja los estados de carga, vacío y error.
  */
-const box = 'border-[3px] border-selva bg-papel p-8 text-center font-bold shadow-duro'
+const box = 'rounded-xl border border-selva/10 bg-papel p-8 text-center font-medium text-selva/70 shadow-duro-sm'
 
 export default function Table({
   columns,
@@ -14,7 +14,7 @@ export default function Table({
   if (loading) return <p className={box}>Cargando datos…</p>
   if (error) {
     return (
-      <p className={`${box} bg-roja text-white`}>
+      <p className={`${box} border-red-200 bg-red-50 text-red-900`}>
         {typeof error === 'string' ? error : 'No se pudieron cargar los datos. Intenta de nuevo.'}
       </p>
     )
@@ -22,12 +22,12 @@ export default function Table({
   if (!rows || rows.length === 0) return <p className={box}>{emptyMessage}</p>
 
   return (
-    <div className="overflow-x-auto border-[3px] border-selva bg-papel shadow-duro">
+    <div className="overflow-x-auto rounded-xl border border-selva/10 bg-papel shadow-duro-sm">
       <table className="min-w-full text-left">
-        <thead className="bg-selva text-agua">
+        <thead className="bg-agua text-selva/70">
           <tr>
             {columns.map((c) => (
-              <th key={c.key} className="px-4 py-3 font-extrabold">
+              <th key={c.key} className="px-4 py-3 text-xs font-semibold uppercase tracking-wide">
                 {c.header}
               </th>
             ))}
@@ -35,7 +35,7 @@ export default function Table({
         </thead>
         <tbody>
           {rows.map((row, i) => (
-            <tr key={row.id ?? i} className="border-t-2 border-selva hover:bg-cota/40">
+            <tr key={row.id ?? i} className="border-t border-selva/10 transition-colors hover:bg-agua/70">
               {columns.map((c) => (
                 <td key={c.key} className="px-4 py-3">
                   {c.render ? c.render(row) : row[c.key]}
