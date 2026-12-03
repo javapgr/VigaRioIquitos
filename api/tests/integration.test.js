@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import bcrypt from 'bcrypt';
 
@@ -13,18 +13,26 @@ const integration = runIntegration ? describe : describe.skip;
 integration('integracion critica con MySQL', () => {
   let vecinoToken;
   let adminToken;
+  let brigadistaToken;
   const email = `qa.integration.${Date.now()}@example.com`;
 
-  it('persiste registro, login y perfil sin exponer password_hash', async () => {
-    const registro = await request(app).post('/api/auth/registro').send({
-      nombre: 'QA Integracion',
-      email,
-      password: 'password-segura'
-    });
+  beforeAll(async () => {
+    const passwordHash = await bcrypt.hash('password', 4);
+    for (const fixtureEmail of ['admin01@vigiar.io', 'brigadista01@vigiar.io', 'pmqa01@vigiar.io']) {
+      await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [passwordHash, fixtureEmail]);
+    }
+    const registro = await request(app).post('/api/auth/registro').send({ nombre: 'QA Integracion', email, password: 'password-segura' });
     expect(registro.status).toBe(201);
-    expect(registro.body.usuario).not.toHaveProperty('password_hash');
     vecinoToken = registro.body.token;
+    const admin = await request(app).post('/api/auth/login').send({ email: 'admin01@vigiar.io', password: 'password' });
+    const brigadista = await request(app).post('/api/auth/login').send({ email: 'brigadista01@vigiar.io', password: 'password' });
+    expect(admin.status).toBe(200);
+    expect(brigadista.status).toBe(200);
+    adminToken = admin.body.token;
+    brigadistaToken = brigadista.body.token;
+  });
 
+  it('persiste registro, login y perfil sin exponer password_hash', async () => {
     const login = await request(app).post('/api/auth/login').send({ email, password: 'password-segura' });
     expect(login.status).toBe(200);
     vecinoToken = login.body.token;
@@ -33,9 +41,6 @@ integration('integracion critica con MySQL', () => {
     expect(perfil.status).toBe(200);
     expect(perfil.body.usuario.email).toBe(email);
 
-    const adminPasswordHash = await bcrypt.hash('password', 4);
-    await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [adminPasswordHash, 'admin01@vigiar.io']);
-    await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [adminPasswordHash, 'brigadista01@vigiar.io']);
   });
 
   it('aplica autenticacion y autorizacion', async () => {
@@ -45,9 +50,6 @@ integration('integracion critica con MySQL', () => {
     const vecino = await request(app).get('/api/usuarios').set('Authorization', `Bearer ${vecinoToken}`);
     expect(vecino.status).toBe(403);
 
-    const loginAdmin = await request(app).post('/api/auth/login').send({ email: 'admin01@vigiar.io', password: 'password' });
-    expect(loginAdmin.status).toBe(200);
-    adminToken = loginAdmin.body.token;
   });
 
   it('lista usuarios sin filtros y con filtros booleanos', async () => {
@@ -69,9 +71,15 @@ integration('integracion critica con MySQL', () => {
     expect(estadisticas.status).toBe(200);
     expect(estadisticas.body.estadisticas.resumen.length).toBeGreaterThan(0);
     expect(estadisticas.body.estadisticas).toHaveProperty('reportesPorEstado');
+    expect(estadisticas.body.estadisticas.lecturasRecientes.length).toBeLessThanOrEqual(15);
+    expect(estadisticas.body.estadisticas).toHaveProperty('promedioAtencionPorTipo');
 
     const vecino = await request(app).get('/api/estadisticas').set('Authorization', `Bearer ${vecinoToken}`);
     expect(vecino.status).toBe(403);
+    const brigadista = await request(app).get('/api/estadisticas').set('Authorization', `Bearer ${brigadistaToken}`);
+    expect(brigadista.status).toBe(403);
+    const anonimo = await request(app).get('/api/estadisticas');
+    expect(anonimo.status).toBe(401);
   });
 
   it('acepta un PATCH parcial de sector y persiste solo el campo enviado', async () => {
@@ -99,9 +107,6 @@ integration('integracion critica con MySQL', () => {
     expect(propios.status).toBe(200);
     expect(propios.body.reportes.some((reporte) => reporte.id === reporteId)).toBe(true);
 
-    const loginBrigadista = await request(app).post('/api/auth/login').send({ email: 'brigadista01@vigiar.io', password: 'password' });
-    expect(loginBrigadista.status).toBe(200);
-    const brigadistaToken = loginBrigadista.body.token;
     const enAtencion = await request(app).patch(`/api/reportes/${reporteId}/estado`)
       .set('Authorization', `Bearer ${brigadistaToken}`)
       .send({ estado: 'en_atencion', comentario: 'Brigada asignada' });

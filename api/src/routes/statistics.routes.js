@@ -7,4 +7,4 @@ import { statisticsController } from '../controllers/statistics.controller.js';
 
 const querySchema = z.object({ sectorId: z.coerce.number().int().positive().optional(), rio: z.string().trim().min(2).max(80).optional() });
 export const statisticsRouter = Router();
-statisticsRouter.get('/', requireAuth, requireRoles('admin', 'pm_qa'), validateQuery(querySchema), statisticsController);
+statisticsRouter.get('/', requireAuth, requireRoles('admin'), validateQuery(querySchema), statisticsController);
