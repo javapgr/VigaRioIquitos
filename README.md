@@ -1,18 +1,24 @@
-# VigíaRío Iquitos
+<p align="center">
+  <img src="docs/media/vigiario.svg" width="176" alt="Identidad visual de VigíaRío, un río entre montañas">
+</p>
 
-**Monitoreo de niveles de río, alertas por sector y atención de reportes ciudadanos en Iquitos.**
+<h1 align="center">VigíaRío Iquitos</h1>
 
-[![Versión v1.0.0](https://img.shields.io/badge/versi%C3%B3n-v1.0.0-20674f)](https://github.com/javapgr/VigaRioIquitos/releases/tag/v1.0.0)
-![React 19](https://img.shields.io/badge/React-19-087ea4?logo=react&logoColor=white)
-![Vite](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0891b2?logo=tailwindcss&logoColor=white)
-![Node.js](https://img.shields.io/badge/Node.js-20-339933?logo=nodedotjs&logoColor=white)
-![Express](https://img.shields.io/badge/Express-5-404040?logo=express&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-8.0-4479a1?logo=mysql&logoColor=white)
-![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ed?logo=docker&logoColor=white)
-![Nginx](https://img.shields.io/badge/Nginx-web-009639?logo=nginx&logoColor=white)
+<p align="center"><strong>Ríos que nos unen</strong></p>
+<p align="center">Monitoreo de niveles de río, alertas por sector y atención de reportes ciudadanos en Iquitos.</p>
 
-[Instalación](#instalación) · [Roles](#roles-y-permisos) · [API](#api) · [Pruebas](#pruebas-y-qa) · [Entrega v1.0.0](https://github.com/javapgr/VigaRioIquitos/releases/tag/v1.0.0)
+<p align="center">
+  <a href="https://github.com/javapgr/VigaRioIquitos/releases/tag/v1.0.0"><img src="https://img.shields.io/badge/release-v1.0.0-3d496a?style=flat-square&amp;logo=github&amp;logoColor=white" alt="Release oficial v1.0.0"></a>
+  <a href="#instalación"><img src="https://img.shields.io/badge/arranque-Docker_Compose-2496ED?style=flat-square&amp;logo=docker&amp;logoColor=white" alt="Instalación con Docker Compose"></a>
+</p>
+
+<p align="center">
+  <a href="#interfaces">Interfaces</a> ·
+  <a href="#instalación">Instalación</a> ·
+  <a href="#api-rest-y-modelo-de-datos">API</a> ·
+  <a href="#testing-y-qa">QA</a> ·
+  <a href="#documentación-y-versiones">Documentación</a>
+</p>
 
 ## Problema y solución
 
@@ -27,6 +33,32 @@ VigíaRío centraliza las lecturas, las compara con la cota de cada sector y pub
 - **Atención en brigada.** Bandeja de reportes y transición de `pendiente` a `en_atencion` y luego a `atendido`, con registro de cada cambio.
 - **Lecturas y alertas.** Registro de niveles por río o sector. La API guarda la lectura, actualiza las alertas anteriores y genera las nuevas en una transacción.
 - **Administración.** Gestión de usuarios y sectores, consulta de reportes e historial de lecturas, y estadísticas con tablas y gráficos.
+
+## Interfaces
+
+Capturas de la aplicación v1.0.0 ejecutada localmente con los datos semilla de MySQL.
+
+<p align="center">
+  <a href="docs/media/alertas-publicas.png"><img src="docs/media/alertas-publicas.png" width="920" alt="Alertas públicas, con resumen por color y listado por sector"></a>
+  <br><strong>Alertas públicas por sector</strong>
+</p>
+
+<table>
+  <tr>
+    <td align="center"><a href="docs/media/ingreso.png"><img src="docs/media/ingreso.png" width="450" alt="Pantalla de inicio de sesión"></a><br><strong>Ingreso</strong></td>
+    <td align="center"><a href="docs/media/panel-administrativo.png"><img src="docs/media/panel-administrativo.png" width="450" alt="Panel administrativo con últimas lecturas y estadísticas"></a><br><strong>Panel administrativo</strong></td>
+  </tr>
+</table>
+
+## Stack tecnológico
+
+| Capa | Tecnologías | Iconos |
+| --- | --- | --- |
+| **Frontend** | React 19, Vite, Tailwind CSS, React Router, Axios y Recharts | <img src="https://skillicons.dev/icons?i=react,vite,tailwind&amp;theme=dark" height="32" alt="React, Vite y Tailwind CSS"> |
+| **Backend** | Node.js 20, Express 5, JWT, bcrypt y Zod | <img src="https://skillicons.dev/icons?i=nodejs,express&amp;theme=dark" height="32" alt="Node.js y Express"> |
+| **Base de datos** | MySQL 8.0 y mysql2 | <img src="https://skillicons.dev/icons?i=mysql&amp;theme=dark" height="32" alt="MySQL"> |
+| **DevOps** | Docker Compose, Nginx y GitHub Projects | <img src="https://skillicons.dev/icons?i=docker,nginx,github&amp;theme=dark" height="32" alt="Docker, Nginx y GitHub"> |
+| **Testing** | Vitest, Supertest y Playwright | <img src="https://cdn.simpleicons.org/vitest/6E9F18" width="28" height="28" alt="Vitest"> <img src="https://skillicons.dev/icons?i=playwright&amp;theme=dark" height="32" alt="Playwright"> |
 
 ## Arquitectura Fullstack
 
@@ -60,7 +92,7 @@ flowchart LR
 
 ## Instalación
 
-Necesitas Git, Docker Engine o Docker Desktop y Docker Compose v2. Clona la versión oficial y copia el archivo de ejemplo.
+Con Git, Docker Engine o Docker Desktop y Compose v2:
 
 ```bash
 git clone --branch v1.0.0 https://github.com/javapgr/VigaRioIquitos.git
@@ -68,24 +100,19 @@ cd VigiaRioIquitos
 cp .env.example .env
 ```
 
-En PowerShell, usa `Copy-Item .env.example .env`. Completa las tres variables del `.env` de la raíz antes de arrancar.
+En PowerShell, sustituye el último comando por `Copy-Item .env.example .env`. Completa el archivo antes de arrancar.
 
-| Variable | Valor que debes configurar |
+| Variable | Uso |
 | --- | --- |
 | `DB_ROOT_PASSWORD` | Contraseña local del usuario raíz de MySQL. |
-| `DB_PASSWORD` | Contraseña local de la cuenta de servicio `vigia` que usa la API. Usa un valor distinto al de root. |
+| `DB_PASSWORD` | Contraseña local de la cuenta MySQL `vigia` que usa la API. |
 | `JWT_SECRET` | Secreto local de firma de tokens, de al menos 16 caracteres. |
 
 ```bash
 docker compose up --build -d --wait
-docker compose ps
 ```
 
-- **Aplicación:** [http://localhost:8080](http://localhost:8080)
-- **Alertas públicas:** [http://localhost:8080/alertas](http://localhost:8080/alertas)
-- **Estado de la API:** [http://localhost:8080/api/health](http://localhost:8080/api/health)
-
-MySQL carga el esquema, los datos semilla, las vistas y la migración la primera vez que se inicializa el volumen. Puedes registrar una cuenta de vecino desde `/registro`. Para detener los servicios y conservar los datos, ejecuta `docker compose down`. El archivo [`api/.env.example`](api/.env.example) describe la configuración para ejecutar la API por separado.
+Abre [localhost:8080](http://localhost:8080). La [guía de instalación](docs/INSTALACION.md) explica cómo comprobar los servicios, usar los datos semilla y detener el entorno.
 
 ## Roles y permisos
 
@@ -97,7 +124,7 @@ MySQL carga el esquema, los datos semilla, las vistas y la migración la primera
 | Administrador | Consultar reportes y estadísticas, gestionar sectores y usuarios, y consultar o registrar lecturas según los permisos de la API. |
 | `pm_qa` | Consultar sectores, lecturas y alertas autenticadas. Los permisos operativos se aplican en la API. |
 
-## API
+## API REST y modelo de datos
 
 Base `/api`, respuestas JSON y encabezado `Authorization: Bearer <token>` para rutas protegidas. El [contrato API](docs/API_CONTRACT.md) detalla métodos, filtros, estructuras, códigos de respuesta y permisos.
 
@@ -110,7 +137,26 @@ Base `/api`, respuestas JSON y encabezado `Authorization: Bearer <token>` para r
 | `POST /api/lecturas` | Registro de una lectura por brigadista o administrador. |
 | `GET /api/estadisticas` | Estadísticas para administración. |
 
-## Pruebas y QA
+<details>
+<summary>Diagrama entidad-relación</summary>
+
+```mermaid
+erDiagram
+    USUARIOS ||--o{ LECTURAS_NIVEL : registra
+    USUARIOS ||--o{ REPORTES : crea
+    USUARIOS ||--o{ ATENCIONES : realiza
+    SECTORES ||--o{ LECTURAS_NIVEL : contiene
+    SECTORES ||--o{ ALERTAS : genera
+    SECTORES ||--o{ REPORTES : recibe
+    LECTURAS_NIVEL ||--o{ ALERTAS : origina
+    REPORTES ||--o{ ATENCIONES : tiene
+```
+
+Consulta el [diagrama y las reglas de integridad](db/ER_DIAGRAM.md) junto al esquema de MySQL.
+
+</details>
+
+## Testing y QA
 
 | Verificación | Resultado registrado |
 | --- | --- |
@@ -120,12 +166,40 @@ Base `/api`, respuestas JSON y encabezado `Authorization: Bearer <token>` para r
 
 La [guía de pruebas](tests/README.md) explica cómo ejecutar Vitest, Supertest y Playwright. La [publicación v1.0.0](https://github.com/javapgr/VigaRioIquitos/releases/tag/v1.0.0) registra el commit de entrega.
 
-## Metodología y equipo
+## Metodología
 
-El [tablero de GitHub Projects](https://github.com/users/javapgr/projects/13) organiza las tareas desde el backlog hasta `Done`. Cada cambio se vincula a un issue, usa una rama desde `develop` y se entrega con un Pull Request, revisión de código y evidencia de QA. Las publicaciones pasan de `develop` a `main` mediante un PR de release. Consulta los [estándares de desarrollo](docs/CODING_STANDARDS.md) y el [flujo de trabajo del Backend](docs/BACKEND_WORKFLOW.md).
+El [tablero Kanban](https://github.com/users/javapgr/projects/13) organiza el ciclo de trabajo en GitHub Projects.
 
-| Cuenta de GitHub | Responsabilidad reflejada en el repositorio |
+```text
+Backlog → Todo → In Progress → Code Review → QA Testing → Done
+```
+
+Cada cambio parte de un issue, usa una rama desde `develop` y se entrega por Pull Request con revisión de código y evidencia de QA. Las entregas se promueven a `main` mediante un PR de release.
+
+## Equipo
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="https://github.com/javapgr"><img src="https://avatars.githubusercontent.com/u/219924797?v=4&amp;s=144" alt="Avatar de javapgr" width="72" height="72"><br><strong>javapgr</strong></a><br>Integración, documentación y entrega
+    </td>
+    <td align="center">
+      <a href="https://github.com/eduardosalinasurquia-sketch"><img src="https://avatars.githubusercontent.com/u/222551093?v=4&amp;s=144" alt="Avatar de eduardosalinasurquia-sketch" width="72" height="72"><br><strong>eduardosalinasurquia-sketch</strong></a><br>Backend, API y base de datos
+    </td>
+    <td align="center">
+      <a href="https://github.com/Maycol-Lozano"><img src="https://avatars.githubusercontent.com/u/325080603?v=4&amp;s=144" alt="Avatar de Maycol-Lozano" width="72" height="72"><br><strong>Maycol-Lozano</strong></a><br>Frontend e integración con la API
+    </td>
+  </tr>
+</table>
+
+## Documentación y versiones
+
+| Referencia | Contenido |
 | --- | --- |
-| [@javapgr](https://github.com/javapgr) | Coordinación de integración, documentación y entrega. |
-| [@eduardosalinasurquia-sketch](https://github.com/eduardosalinasurquia-sketch) | Backend, API y base de datos. |
-| [@Maycol-Lozano](https://github.com/Maycol-Lozano) | Frontend, flujos por rol e integración con la API. |
+| [Instalación local](docs/INSTALACION.md) | Variables, servicios y datos semilla. |
+| [Arquitectura](docs/ARCHITECTURE.md) · [Contrato API](docs/API_CONTRACT.md) | Límites del monorepo e interfaces HTTP. |
+| [Flujo del Backend](docs/BACKEND_WORKFLOW.md) · [Estándares](docs/CODING_STANDARDS.md) | Trabajo por issue, revisión y criterios de verificación. |
+| [Guía de pruebas](tests/README.md) · [Evidencia del smoke final](https://github.com/javapgr/VigaRioIquitos/pull/24) | Ejecución y resultado del candidato integrado. |
+| [v1.0.0](https://github.com/javapgr/VigaRioIquitos/releases/tag/v1.0.0) · [Historial de releases](https://github.com/javapgr/VigaRioIquitos/releases) | Notas y commits de entrega. |
+
+Iconos del stack de [Skill Icons](https://github.com/tandpfun/skill-icons) y [Simple Icons](https://simpleicons.org/). Badges de [Shields.io](https://shields.io/).
