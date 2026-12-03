@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Este archivo define el flujo obligatorio para implementar y entregar el backend de VigíaRío Iquitos, tarea por tarea, sobre la rama `Backend-Developer`.
+Este archivo conserva el flujo inicial de implementación del backend de VigíaRío Iquitos. Las reglas vigentes por tarea, rama y revisión están centralizadas en [BACKEND_WORKFLOW.md](BACKEND_WORKFLOW.md).
 
 ## Reglas
 

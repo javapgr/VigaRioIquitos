@@ -6,7 +6,7 @@ export async function createReportController(req, res) {
 
 export async function listReportsController(req, res) {
   const result = await listReportsService({ actor: req.user, filters: res.locals.query ?? {} });
-  res.json({ reportes: result.rows, paginacion: { pagina: res.locals.query.pagina, limite: res.locals.query.limite, total: result.total } });
+  res.json({ reportes: result.rows, paginacion: { page: res.locals.query.page, limit: res.locals.query.limit, total: result.total } });
 }
 
 export async function getReportController(req, res) {
