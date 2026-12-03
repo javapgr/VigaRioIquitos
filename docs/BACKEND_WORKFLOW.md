@@ -1,6 +1,6 @@
 # Flujo de trabajo del Backend
 
-Esta guía cubre cambios en la API Express y MySQL. La [presentación e instalación del proyecto](README.md), la [arquitectura](docs/ARCHITECTURE.md) y el [contrato API](docs/API_CONTRACT.md) se documentan por separado.
+Esta guía cubre cambios en la API Express y MySQL. La [presentación e instalación del proyecto](../README.md), la [arquitectura](ARCHITECTURE.md) y el [contrato API](API_CONTRACT.md) se documentan por separado.
 
 ## Entrega por issue
 
@@ -21,7 +21,7 @@ Mientras un PR está en revisión, el trabajo independiente puede continuar en o
 
 | Área | Implementación y puntos de verificación |
 | --- | --- |
-| Base de datos | `db/` contiene esquema, datos semilla, vistas, migración y el [diagrama ER](db/ER_DIAGRAM.md). Al cambiar el esquema, verifica claves foráneas, índices, consultas y agregados en MySQL 8. |
+| Base de datos | `db/` contiene esquema, datos semilla, vistas, migración y el [diagrama ER](../db/ER_DIAGRAM.md). Al cambiar el esquema, verifica claves foráneas, índices, consultas y agregados en MySQL 8. |
 | Identidad y permisos | El registro público crea vecinos. La API usa bcrypt y JWT Bearer, valida el rol en el servidor y rechaza a los usuarios desactivados. Mantén los secretos y hashes fuera de la documentación y de las respuestas. |
 | Sectores, lecturas y alertas | Los cambios de sector requieren rol administrador. Guardar una lectura, desactivar alertas previas y generar nuevas alertas se hace en una transacción. La consulta pública solo entrega alertas activas; el listado de alertas autenticado conserva sus permisos. |
 | Reportes y atenciones | Los vecinos consultan sus propios reportes e historial. Solo brigada puede cambiar el estado de `pendiente` a `en_atencion` y después a `atendido`. Un salto inválido devuelve `422`. El cambio de estado y su atención se guardan juntos. |
@@ -42,7 +42,7 @@ La diferencia se calcula en metros como nivel medido menos cota del sector.
 
 ## Pruebas y evidencia
 
-Desde `api/`, ejecuta `npm ci` y `npm test`. Para incluir la integración, usa una base MySQL 8 temporal. Inicializa los scripts SQL de `db/` en orden, desde `01_schema.sql` hasta `04_migrations.sql`, configura las variables de [`api/.env.example`](api/.env.example) y habilita `RUN_DB_TESTS=true`.
+Desde `api/`, ejecuta `npm ci` y `npm test`. Para incluir la integración, usa una base MySQL 8 temporal. Inicializa los scripts SQL de `db/` en orden, desde `01_schema.sql` hasta `04_migrations.sql`, configura las variables de [`api/.env.example`](../api/.env.example) y habilita `RUN_DB_TESTS=true`.
 
 ```powershell
 $env:RUN_DB_TESTS = 'true'
@@ -52,6 +52,6 @@ npm test
 - Para permisos y validación, verifica los casos aplicables de `401`, `403` y `422`, además del aislamiento entre vecinos.
 - Para lecturas y atenciones, prueba el rollback y comprueba que las escrituras relacionadas se reviertan juntas.
 - Para cambios en MySQL, registra la versión utilizada y los conteos o consultas de comprobación pertinentes.
-- Para cambios de interfaz, actualiza los filtros, permisos, unidades o formatos afectados en el [contrato API](docs/API_CONTRACT.md) y ajusta las pruebas.
+- Para cambios de interfaz, actualiza los filtros, permisos, unidades o formatos afectados en el [contrato API](API_CONTRACT.md) y ajusta las pruebas.
 
-Consulta la [guía de pruebas](tests/README.md) para ejecutar también los casos del navegador.
+Consulta la [guía de pruebas](../tests/README.md) para ejecutar también los casos del navegador.
