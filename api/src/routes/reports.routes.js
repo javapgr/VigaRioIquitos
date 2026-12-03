@@ -13,7 +13,7 @@ const statusSchema = z.object({ estado: z.enum(['en_atencion', 'atendido']), com
 export const reportsRouter = Router();
 reportsRouter.use(requireAuth);
 reportsRouter.post('/', requireRoles('vecino'), validateBody(createSchema), createReportController);
-reportsRouter.get('/', validateQuery(querySchema), listReportsController);
-reportsRouter.get('/:id/atenciones', validateParams(idSchema), listAttentionsController);
-reportsRouter.get('/:id', validateParams(idSchema), getReportController);
+reportsRouter.get('/', requireRoles('admin', 'brigadista', 'vecino'), validateQuery(querySchema), listReportsController);
+reportsRouter.get('/:id/atenciones', requireRoles('admin', 'brigadista', 'vecino'), validateParams(idSchema), listAttentionsController);
+reportsRouter.get('/:id', requireRoles('admin', 'brigadista', 'vecino'), validateParams(idSchema), getReportController);
 reportsRouter.patch('/:id/estado', requireRoles('brigadista'), validateParams(idSchema), validateBody(statusSchema), changeStatusController);

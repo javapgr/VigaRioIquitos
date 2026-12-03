@@ -4,11 +4,13 @@
 
 `GET /api/estadisticas` requiere autenticación y rol `admin`. Las solicitudes sin token responden `401`; `vecino`, `brigadista` y `pm_qa` responden `403`.
 
+Los reportes pueden ser listados, consultados y revisados junto con su historial por `admin`, `brigadista` y `vecino` (el vecino únicamente ve sus propios reportes). `pm_qa` no tiene acceso operativo a listado, detalle ni atenciones. Solo `vecino` crea reportes y solo `brigadista` cambia estados.
+
 Los filtros opcionales `rio` y `sectorId` afectan únicamente `resumen`, `niveles` y `lecturasRecientes`. Los agregados operativos de reportes, alertas y atenciones se calculan globalmente. Si no hay coincidencias, esas colecciones devuelven `[]` y los agregados globales se conservan.
 
 `lecturasRecientes` devuelve como máximo las últimas 15 lecturas individuales por río, ordenadas de forma determinista por `medido_en DESC, id DESC`. `promedioAtencionPorTipo` usa el promedio hasta la primera atención de cada tipo. `reportesPorTipoEstado` conserva el cruce tipo/estado para el consumo del frontend.
 
-La expresión “atendidos hoy” usa `CURRENT_DATE` de MySQL; por tanto, la fecha operativa corresponde a la zona horaria configurada en el servidor MySQL 8.
+La aplicación configura la sesión MySQL con `DB_TIME_ZONE` (por defecto `-05:00`, equivalente a Lima sin horario de verano). “Atendidos hoy” usa `CURRENT_DATE` en esa zona. QA debe validar atenciones inmediatamente antes y después de medianoche en la zona elegida.
 
 ## Flujo de entrega
 

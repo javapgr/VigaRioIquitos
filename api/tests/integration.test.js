@@ -14,6 +14,7 @@ integration('integracion critica con MySQL', () => {
   let vecinoToken;
   let adminToken;
   let brigadistaToken;
+  let pmqaToken;
   const email = `qa.integration.${Date.now()}@example.com`;
 
   beforeAll(async () => {
@@ -26,10 +27,13 @@ integration('integracion critica con MySQL', () => {
     vecinoToken = registro.body.token;
     const admin = await request(app).post('/api/auth/login').send({ email: 'admin01@vigiar.io', password: 'password' });
     const brigadista = await request(app).post('/api/auth/login').send({ email: 'brigadista01@vigiar.io', password: 'password' });
+    const pmqa = await request(app).post('/api/auth/login').send({ email: 'pmqa01@vigiar.io', password: 'password' });
     expect(admin.status).toBe(200);
     expect(brigadista.status).toBe(200);
+    expect(pmqa.status).toBe(200);
     adminToken = admin.body.token;
     brigadistaToken = brigadista.body.token;
+    pmqaToken = pmqa.body.token;
   });
 
   it('persiste registro, login y perfil sin exponer password_hash', async () => {
@@ -96,6 +100,8 @@ integration('integracion critica con MySQL', () => {
   });
 
   it('crea, filtra y transiciona reportes registrando atenciones', async () => {
+    const pmqa = await request(app).get('/api/reportes').set('Authorization', `Bearer ${pmqaToken}`);
+    expect(pmqa.status).toBe(403);
     const creado = await request(app).post('/api/reportes')
       .set('Authorization', `Bearer ${vecinoToken}`)
       .send({ sectorId: 1, tipo: 'inundacion', descripcion: 'Agua subiendo en la calle principal' });
