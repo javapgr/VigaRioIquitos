@@ -57,6 +57,17 @@ integration('integracion critica con MySQL', () => {
     expect(invalidos.status).toBe(422);
   });
 
+  it('expone estadisticas agregadas solo para administracion', async () => {
+    const estadisticas = await request(app).get('/api/estadisticas?rio=Amazonas')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(estadisticas.status).toBe(200);
+    expect(estadisticas.body.estadisticas.resumen.length).toBeGreaterThan(0);
+    expect(estadisticas.body.estadisticas).toHaveProperty('reportesPorEstado');
+
+    const vecino = await request(app).get('/api/estadisticas').set('Authorization', `Bearer ${vecinoToken}`);
+    expect(vecino.status).toBe(403);
+  });
+
   it('acepta un PATCH parcial de sector y persiste solo el campo enviado', async () => {
     const antes = await request(app).get('/api/sectores').set('Authorization', `Bearer ${adminToken}`);
     expect(antes.status).toBe(200);
