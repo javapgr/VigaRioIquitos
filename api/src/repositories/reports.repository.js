@@ -38,9 +38,9 @@ export async function changeReportStatus({ reportId, actorId, estado, comentario
     await connection.beginTransaction();
     const [reports] = await connection.execute('SELECT id,usuario_id,estado FROM reportes WHERE id=? FOR UPDATE', [reportId]);
     const report = reports[0];
-    if (!report) return null;
+    if (!report) { await connection.rollback(); return null; }
     const allowed = { pendiente: ['en_atencion'], en_atencion: ['atendido'], atendido: [] };
-    if (!allowed[report.estado]?.includes(estado)) return { invalidTransition: true, current: report.estado };
+    if (!allowed[report.estado]?.includes(estado)) { await connection.rollback(); return { invalidTransition: true, current: report.estado }; }
     await connection.execute('UPDATE reportes SET estado=? WHERE id=?', [estado, reportId]);
     await connection.execute('INSERT INTO atenciones (reporte_id,atendido_por,estado_anterior,estado_nuevo,comentario) VALUES (?,?,?,?,?)', [reportId, actorId, report.estado, estado, comentario ?? null]);
     await connection.commit();

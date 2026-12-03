@@ -35,6 +35,7 @@ integration('integracion critica con MySQL', () => {
 
     const adminPasswordHash = await bcrypt.hash('password', 4);
     await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [adminPasswordHash, 'admin01@vigiar.io']);
+    await pool.execute('UPDATE usuarios SET password_hash=? WHERE email=?', [adminPasswordHash, 'brigadista01@vigiar.io']);
   });
 
   it('aplica autenticacion y autorizacion', async () => {
@@ -87,13 +88,16 @@ integration('integracion critica con MySQL', () => {
     expect(propios.status).toBe(200);
     expect(propios.body.reportes.some((reporte) => reporte.id === reporteId)).toBe(true);
 
+    const loginBrigadista = await request(app).post('/api/auth/login').send({ email: 'brigadista01@vigiar.io', password: 'password' });
+    expect(loginBrigadista.status).toBe(200);
+    const brigadistaToken = loginBrigadista.body.token;
     const enAtencion = await request(app).patch(`/api/reportes/${reporteId}/estado`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${brigadistaToken}`)
       .send({ estado: 'en_atencion', comentario: 'Brigada asignada' });
     expect(enAtencion.status).toBe(200);
 
     const atendido = await request(app).patch(`/api/reportes/${reporteId}/estado`)
-      .set('Authorization', `Bearer ${adminToken}`)
+      .set('Authorization', `Bearer ${brigadistaToken}`)
       .send({ estado: 'atendido', comentario: 'Atencion completada' });
     expect(atendido.status).toBe(200);
 
