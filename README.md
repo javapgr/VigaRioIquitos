@@ -261,10 +261,15 @@ routes/       RutaProtegida, AppRoutes
 git clone https://github.com/javapgr/VigaRioIquitos.git
 cd VigaRioIquitos
 cp .env.example .env
+# Completa DB_ROOT_PASSWORD, DB_PASSWORD y JWT_SECRET en .env.
+# Usa contraseñas distintas y un JWT_SECRET de al menos 16 caracteres.
 docker compose up --build
 ```
 
 La aplicación queda disponible en http://localhost:8080 con los datos semilla.
+Comprueba el proxy hacia la API en http://localhost:8080/api/health.
+MySQL ejecuta los SQL de `db/` al inicializar el volumen por primera vez.
+`docker compose down` detiene los servicios y conserva los datos.
 
 ## Usuarios de prueba
 
