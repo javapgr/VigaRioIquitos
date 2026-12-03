@@ -122,7 +122,7 @@ La [guía de pruebas](tests/README.md) explica cómo ejecutar Vitest, Supertest 
 
 ## Metodología y equipo
 
-El [tablero de GitHub Projects](https://github.com/users/javapgr/projects/13) organiza las tareas desde el backlog hasta `Done`. Cada cambio se vincula a un issue, usa una rama desde `develop` y se entrega con un Pull Request, revisión de código y evidencia de QA. Las publicaciones pasan de `develop` a `main` mediante un PR de release. Consulta los [estándares de desarrollo](docs/CODING_STANDARDS.md) y el [flujo de trabajo del Backend](BACKEND_WORKFLOW.md).
+El [tablero de GitHub Projects](https://github.com/users/javapgr/projects/13) organiza las tareas desde el backlog hasta `Done`. Cada cambio se vincula a un issue, usa una rama desde `develop` y se entrega con un Pull Request, revisión de código y evidencia de QA. Las publicaciones pasan de `develop` a `main` mediante un PR de release. Consulta los [estándares de desarrollo](docs/CODING_STANDARDS.md) y el [flujo de trabajo del Backend](docs/BACKEND_WORKFLOW.md).
 
 | Cuenta de GitHub | Responsabilidad reflejada en el repositorio |
 | --- | --- |
