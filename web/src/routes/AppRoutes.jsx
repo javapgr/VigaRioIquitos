@@ -10,6 +10,8 @@ import GuiaEstilos from '../pages/public/GuiaEstilos'
 import Login from '../pages/public/Login'
 import Registro from '../pages/public/Registro'
 import SinPermiso from '../pages/public/SinPermiso'
+import NuevoReporte from '../pages/vecino/NuevoReporte'
+import MisReportes from '../pages/vecino/MisReportes'
 
 export default function AppRoutes() {
   return (
@@ -24,8 +26,8 @@ export default function AppRoutes() {
 
       <Route element={<RutaProtegida roles={['vecino']} />}>
         <Route element={<VecinoLayout />}>
-          <Route path="/vecino/reportes/nuevo" element={<Placeholder title="Nuevo reporte" task="la tarea de reportes" />} />
-          <Route path="/vecino/reportes" element={<Placeholder title="Mis reportes" task="la tarea de reportes" />} />
+          <Route path="/vecino/reportes/nuevo" element={<NuevoReporte />} />
+          <Route path="/vecino/reportes" element={<MisReportes />} />
         </Route>
       </Route>
 
