@@ -2,6 +2,10 @@
 
 ## Estadísticas
 
+Las fechas de respuesta se serializan como instantes UTC ISO-8601 (`Z`). `medido_en` conserva milisegundos (`DATETIME(3)`) y el POST/GET de lecturas representa el mismo instante. Los campos `creado_en`, `actualizado_en`, `atendido_en` y `creada_en` siguen el mismo DTO.
+
+`GET /api/lecturas` acepta `rio`, `sectorId`, `desde` y `hasta`; `sectorId` devuelve únicamente lecturas de ese sector y una coincidencia inexistente devuelve `[]`. Las lecturas sin sector solo aparecen cuando no se aplica ese filtro.
+
 `GET /api/estadisticas` requiere autenticación y rol `admin`. Las solicitudes sin token responden `401`; `vecino`, `brigadista` y `pm_qa` responden `403`.
 
 Los reportes pueden ser listados, consultados y revisados junto con su historial por `admin`, `brigadista` y `vecino` (el vecino únicamente ve sus propios reportes). `pm_qa` no tiene acceso operativo a listado, detalle ni atenciones. Solo `vecino` crea reportes y solo `brigadista` cambia estados.
@@ -13,5 +17,7 @@ Los filtros opcionales `rio` y `sectorId` afectan únicamente `resumen`, `nivele
 La aplicación configura la sesión MySQL con `DB_TIME_ZONE` (por defecto `-05:00`, equivalente a Lima sin horario de verano). “Atendidos hoy” usa `CURRENT_DATE` en esa zona. QA debe validar atenciones inmediatamente antes y después de medianoche en la zona elegida.
 
 ## Flujo de entrega
+
+El preflight CORS responde `204` y `Access-Control-Allow-Origin` únicamente para orígenes declarados en `CORS_ORIGINS` separados por comas. En despliegues same-origin se deja vacío.
 
 Cada tarea se trabaja en su rama `feature/*`, se prueba sobre MySQL 8 limpio, se vincula a su issue y se envía mediante un Pull Request hacia `develop`. La revisión de código y QA deben completarse antes de integrar el PR.

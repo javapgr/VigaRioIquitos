@@ -1,4 +1,5 @@
 import { pool } from '../config/database.js';
+import { mapDateFields } from '../utils/dates.js';
 
 export async function getStatistics({ sectorId, rio }) {
   const [resumen, alertasPorColor, reportesPendientes, atendidosHoy, niveles, lecturasRecientes, reportesPorTipo, reportesPorEstado, reportesPorTipoEstado, promedioAtencionPorTipo, promedioAtencion] = await Promise.all([
@@ -20,7 +21,7 @@ export async function getStatistics({ sectorId, rio }) {
     reportesPendientes: reportesPendientes[0][0].total,
     atendidosHoy: atendidosHoy[0][0].total,
     niveles: niveles[0],
-    lecturasRecientes: lecturasRecientes[0],
+    lecturasRecientes: lecturasRecientes[0].map((row) => mapDateFields(row, ['medido_en'])),
     reportesPorTipo: reportesPorTipo[0],
     reportesPorEstado: reportesPorEstado[0],
     reportesPorTipoEstado: reportesPorTipoEstado[0],

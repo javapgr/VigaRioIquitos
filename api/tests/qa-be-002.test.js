@@ -92,14 +92,31 @@ suite('QA-BE-002: regresiones de integracion MySQL 8', () => {
     expect(Number(after[0].total)).toBe(Number(before[0].total));
   });
 
+  it('filtra el historial por sector y rechaza sectores inexistentes', async () => {
+    const matching = await request(app).get('/api/lecturas?sectorId=1').set('Authorization', `Bearer ${adminToken}`);
+    expect(matching.status).toBe(200);
+    expect(matching.body.lecturas.every((row) => row.sector_id === 1)).toBe(true);
+    const missing = await request(app).get('/api/lecturas?sectorId=999999').set('Authorization', `Bearer ${adminToken}`);
+    expect(missing.status).toBe(200);
+    expect(missing.body.lecturas).toEqual([]);
+  });
+
+  it('expone preflight CORS solo para origen autorizado', async () => {
+    const allowed = await request(app).options('/api/lecturas').set('Origin', 'http://localhost:5173');
+    expect(allowed.status).toBe(204);
+    expect(allowed.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    const denied = await request(app).options('/api/lecturas').set('Origin', 'http://evil.example');
+    expect(denied.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('conserva exactamente el instante enviado entre POST y GET', async () => {
-    const sent = '2026-01-15T12:34:56-05:00';
+    const sent = '2026-01-15T12:34:56.789-05:00';
     const created = await request(app).post('/api/lecturas').set('Authorization', `Bearer ${adminToken}`).send({ rio: 'Amazonas', nivel: 4, medidoEn: sent, fuente: 'qa-be-002-instant' });
     expect(created.status).toBe(201);
     const id = created.body.resultado.lecturaId;
     const history = await request(app).get('/api/lecturas?rio=Amazonas').set('Authorization', `Bearer ${adminToken}`);
     const row = history.body.lecturas.find((reading) => reading.id === id);
-    expect(row.medido_en).toBe('2026-01-15T17:34:56Z');
+    expect(row.medido_en).toBe('2026-01-15T17:34:56.789Z');
     expect(new Date(row.medido_en).getTime()).toBe(new Date(sent).getTime());
   });
 
