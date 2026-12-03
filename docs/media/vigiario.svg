@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+  <title>Ilustración del río de VigíaRío Iquitos</title>
+  <defs><clipPath id="frame"><rect width="600" height="360" rx="42"/></clipPath></defs>
+  <g clip-path="url(#frame)">
+    <rect width="600" height="360" fill="#292f4a" />
+              <path d="M0 196 116 92l76 72 109-112 103 126 73-74 123 101v155H0Z" fill="#475172" />
+              <path d="m0 230 116-88 89 76 89-97 96 94 94-77 116 77v145H0Z" fill="#626b91" />
+              <path d="M0 283c97-42 172-12 251-53 81-42 120-32 183-14 66 19 110 4 166-19v163H0Z" fill="#3d496a" />
+              <path d="M191 360c42-72 46-97 96-132 48-33 62-48 80-86 18 54 8 79-35 116-38 33-45 57-48 102Z" fill="#aeb6d0" />
+              <path d="M0 324c60-16 109-20 160 0l26 36H0Zm421-13c66-13 118-8 179 8v41H399Z" fill="#f5ad78" />
+  </g>
+</svg>
