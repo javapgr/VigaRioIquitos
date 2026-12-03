@@ -10,7 +10,7 @@ const schema = z.object({
   DB_NAME: z.string().default('vigia_rio'),
   DB_ALLOW_PUBLIC_KEY_RETRIEVAL: z.enum(['true', 'false']).default('false').transform((value) => value === 'true'),
   DB_TIME_ZONE: z.string().regex(/^(Z|local|[+-]\d{2}:\d{2})$/).default('-05:00'),
-  CORS_ORIGINS: z.string().default(''),
+  CORS_ORIGINS: z.string().default('http://localhost:5173'),
   JWT_SECRET: z.string().min(16, 'JWT_SECRET debe tener al menos 16 caracteres'),
   JWT_EXPIRES_IN: z.string().default('2h')
 }).transform((value) => ({

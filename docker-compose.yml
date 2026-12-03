@@ -1,7 +1,7 @@
 services:
   db:
     image: mysql:8.0
-    command: ["--default-time-zone=+00:00"]
+    command: ["--default-time-zone=+00:00", "--log-bin-trust-function-creators=1"]
     ports:
       - "3310:3306"
     environment:
@@ -31,6 +31,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD en .env}
       DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
       DB_TIME_ZONE: "-05:00"
+      CORS_ORIGINS: "http://localhost:5173"
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET en .env}
     depends_on:
       db:
