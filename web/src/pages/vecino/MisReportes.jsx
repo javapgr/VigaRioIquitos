@@ -27,7 +27,7 @@ export default function MisReportes() {
         <div>
           <p className="font-extrabold uppercase tracking-[0.15em]">Seguimiento ciudadano</p>
           <h1 className="titular mt-2 text-4xl md:text-5xl">Mis reportes</h1>
-          <p className="mt-3 font-semibold">Consulta el estado de los avisos que enviaste a las brigadas.</p>
+          <p className="mt-3 font-semibold">Vista de demostración: consulta los reportes guardados en este navegador.</p>
         </div>
         <Link to="/vecino/reportes/nuevo" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cota bg-cota px-4 py-2 text-center font-bold text-[#25243a] shadow-duro-sm transition hover:-translate-y-0.5 hover:bg-[#f8bf91] hover:shadow-duro">
           + Nuevo reporte
@@ -82,10 +82,10 @@ export default function MisReportes() {
                   </div>
                 </dl>
                 {reporte.estado === 'en_atencion' && (
-                  <p className="mt-4 border-l-4 border-cota bg-cota/20 px-3 py-2 text-sm font-bold">Una brigada está dando seguimiento a este reporte.</p>
+                  <p className="mt-4 border-l-4 border-cota bg-cota/20 px-3 py-2 text-sm font-bold">Estado de demostración: figura en seguimiento.</p>
                 )}
                 {reporte.estado === 'atendido' && (
-                  <p className="mt-4 border-l-4 border-selva bg-agua px-3 py-2 text-sm font-bold">Este reporte figura como atendido.</p>
+                  <p className="mt-4 border-l-4 border-selva bg-agua px-3 py-2 text-sm font-bold">Estado de demostración: figura como atendido.</p>
                 )}
               </article>
             </Card>

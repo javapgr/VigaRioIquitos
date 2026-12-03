@@ -63,7 +63,7 @@ export default function NuevoReporte() {
         <p className="font-extrabold uppercase tracking-[0.15em]">Voz del barrio</p>
         <h1 className="titular mt-2 text-4xl md:text-5xl">Nuevo reporte</h1>
         <p className="mt-3 max-w-2xl font-semibold">
-          Cuéntanos qué está pasando en tu zona. La brigada recibirá la información para darle seguimiento.
+          Cuéntanos qué está pasando en tu zona. Esta demostración guarda el reporte en este navegador para que puedas revisar la interfaz.
         </p>
       </header>
 
