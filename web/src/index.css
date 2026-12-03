@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Archivo", system-ui, sans-serif;
+  --color-agua: #cbcfc4;
+  --color-agua-fuerte: #aeb59f;
+  --color-selva: #1e2a1e;
+  --color-cota: #8fa65a;
+  --color-roja: #e0261b;
+  --color-naranja: #ff8a00;
+  --color-amarilla: #ffe14d;
+  --color-papel: #f2f3ee;
+  --shadow-duro: 5px 5px 0 0 var(--color-selva);
+  --shadow-duro-sm: 3px 3px 0 0 var(--color-selva);
+}
+
+html {
+  font-family: var(--font-sans);
+}
+
+body {
+  background: var(--color-agua);
+  color: var(--color-selva);
+  font-weight: 500;
+}
+
+/* Titulares: ancho expandido y peso máximo */
+.titular {
+  font-stretch: 125%;
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 0.95;
+}
+
+/* Regla limnimétrica fija en el borde izquierdo */
+.regla {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: 34px;
+  border-right: 3px solid var(--color-selva);
+  background:
+    repeating-linear-gradient(to bottom, var(--color-selva) 0 2px, transparent 2px 60px) 100% 0 / 22px 100% no-repeat,
+    repeating-linear-gradient(to bottom, var(--color-selva) 0 2px, transparent 2px 12px) 100% 0 / 11px 100% no-repeat,
+    var(--color-cota);
+  z-index: 40;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-selva);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .entra {
+    animation: entra 0.18s steps(3) both;
+  }
+  @keyframes entra {
+    from { transform: translate(6px, 6px); opacity: 0; }
+    to { transform: none; opacity: 1; }
+  }
+}
