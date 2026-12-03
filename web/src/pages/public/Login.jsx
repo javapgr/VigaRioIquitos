@@ -16,14 +16,14 @@ export default function Login() {
   const [errorServidor, setErrorServidor] = useState('')
   const [cargando, setCargando] = useState(false)
 
-  if (autenticado) return <Navigate to={rutaInicial(usuario.rol)} replace />
+  if (autenticado && usuario?.rol) return <Navigate to={rutaInicial(usuario.rol)} replace />
 
   const cambiar = (e) => setForm({ ...form, [e.target.name]: e.target.value })
 
   const validar = () => {
     const e = {}
-    if (!EMAIL_OK.test(form.email)) e.email = 'Escribe un correo válido.'
-    if (form.password.length < 8) e.password = 'La contraseña tiene al menos 8 caracteres.'
+    if (!EMAIL_OK.test(form.email)) e.email = 'Escribe un correo vÃ¡lido.'
+    if (form.password.length < 8) e.password = 'La contraseÃ±a tiene al menos 8 caracteres.'
     return e
   }
 
@@ -39,16 +39,20 @@ export default function Login() {
       const u = await login(form)
       navigate(destinoSeguro(u.rol, location.state?.desde?.pathname), { replace: true })
     } catch (err) {
-      setErrorServidor(err.mensaje ?? 'No se pudo iniciar sesión.')
+      setErrorServidor(err.mensaje ?? 'No se pudo iniciar sesiÃ³n.')
     } finally {
       setCargando(false)
     }
   }
 
   return (
-    <div className="mx-auto max-w-md">
-      <h1 className="titular mb-6 text-4xl md:text-5xl">Ingresar</h1>
-      <Card>
+    <div className="mx-auto max-w-md space-y-5">
+      <header className="text-center">
+        <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-cota">Acceso seguro</p>
+        <h1 className="titular text-4xl md:text-5xl">Ingresar</h1>
+        <p className="mt-3 text-sm text-selva/70">Entra para consultar y dar seguimiento a tus reportes.</p>
+      </header>
+      <Card className="shadow-duro">
         <form onSubmit={enviar} noValidate className="grid gap-4">
           {errorServidor && <Alert type="error">{errorServidor}</Alert>}
           <Field
@@ -61,7 +65,7 @@ export default function Login() {
             error={errores.email}
           />
           <Field
-            label="Contraseña"
+            label="ContraseÃ±a"
             name="password"
             type="password"
             autoComplete="current-password"
@@ -69,17 +73,18 @@ export default function Login() {
             onChange={cambiar}
             error={errores.password}
           />
-          <Button type="submit" disabled={cargando}>
-            {cargando ? 'Ingresando…' : 'Ingresar'}
+          <Button type="submit" disabled={cargando} className="mt-1 flex w-full justify-center">
+            {cargando ? 'Ingresandoâ€¦' : 'Ingresar'}
           </Button>
         </form>
         <p className="mt-4 font-bold">
-          ¿Eres vecino y aún no tienes cuenta?{' '}
-          <Link to="/registro" className="underline decoration-[3px]">
-            Regístrate
+          Â¿Eres vecino y aÃºn no tienes cuenta?{' '}
+          <Link to="/registro" className="font-extrabold text-cota underline underline-offset-4">
+            RegÃ­strate
           </Link>
         </p>
       </Card>
     </div>
   )
 }
+

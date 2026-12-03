@@ -27,7 +27,7 @@ function Metric({ label, value, detail, marker, tone = 'bg-papel' }) {
           <p className="titular mt-2 text-4xl">{value}</p>
           <p className="mt-2 text-sm font-bold">{detail}</p>
         </div>
-        <span className="grid h-10 w-10 place-items-center border-[3px] border-selva bg-cota text-xl font-black" aria-hidden="true">{marker}</span>
+        <span className="grid h-10 w-10 place-items-center rounded-xl border border-selva/20 bg-cota text-xl font-black text-agua" aria-hidden="true">{marker}</span>
       </div>
     </Card>
   )
@@ -35,7 +35,7 @@ function Metric({ label, value, detail, marker, tone = 'bg-papel' }) {
 
 export default function AdminDashboard() {
   const [periodo, setPeriodo] = useState('7 días')
-  const alertasActivas = mockAlertas.filter((alerta) => alerta.color !== 'amarilla').length
+  const alertasActivas = mockAlertas.length
 
   return (
     <div className="entra space-y-8">
@@ -53,7 +53,7 @@ export default function AdminDashboard() {
 
       <section aria-label="Indicadores principales" className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
         <Metric label="Reportes recibidos" value="248" detail="+18% frente a la semana pasada" marker="↗" />
-        <Metric label="Pendientes de atención" value="32" detail="8 requieren atención urgente" marker="!" tone="bg-amarilla" />
+        <Metric label="Pendientes de atención" value="32" detail="8 requieren atención urgente" marker="!" tone="!bg-amarilla !text-agua" />
         <Metric label="Alertas activas" value={alertasActivas} detail="En los ríos Amazonas, Itaya y Nanay" marker="≈" />
         <Metric label="Brigadistas en campo" value="12" detail="4 brigadas desplegadas hoy" marker="⌖" />
       </section>

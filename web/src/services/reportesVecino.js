@@ -1,4 +1,4 @@
-const STORAGE_KEY = 'vigiario_reportes_vecino_demo'
+const STORAGE_PREFIX = 'vigiario_reportes_vecino_demo'
 
 const REPORTES_INICIALES = [
   {
@@ -27,19 +27,31 @@ const REPORTES_INICIALES = [
   },
 ]
 
-export function listarReportesVecino() {
+function obtenerClaveCuenta(usuario) {
+  const id = usuario?.id ?? usuario?._id ?? usuario?.idUsuario ?? usuario?.userId ?? usuario?.user_id ?? usuario?.sub
+  return id == null ? null : `${STORAGE_PREFIX}:${encodeURIComponent(String(id))}`
+}
+
+export function listarReportesVecino(usuario) {
+  const clave = obtenerClaveCuenta(usuario)
+  if (!clave) return []
+
   try {
-    const guardados = localStorage.getItem(STORAGE_KEY)
-    if (guardados) return JSON.parse(guardados)
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(REPORTES_INICIALES))
+    const guardados = localStorage.getItem(clave)
+    if (guardados) {
+      const reportes = JSON.parse(guardados)
+      return Array.isArray(reportes) ? reportes : []
+    }
+    localStorage.setItem(clave, JSON.stringify(REPORTES_INICIALES))
   } catch {
     return REPORTES_INICIALES
   }
   return REPORTES_INICIALES
 }
 
-export function crearReporteVecino(datos) {
-  const reportes = listarReportesVecino()
+export function crearReporteVecino(usuario, datos) {
+  const clave = obtenerClaveCuenta(usuario)
+  const reportes = listarReportesVecino(usuario)
   const nuevo = {
     ...datos,
     id: `VR-${String(Date.now()).slice(-5)}`,
@@ -47,10 +59,12 @@ export function crearReporteVecino(datos) {
     creadoEn: new Date().toISOString(),
   }
 
-  try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify([nuevo, ...reportes]))
-  } catch {
-    // El reporte se muestra durante esta sesión aunque el navegador no permita guardarlo.
+  if (clave) {
+    try {
+      localStorage.setItem(clave, JSON.stringify([nuevo, ...reportes]))
+    } catch {
+      // La vista conserva el reporte actual aunque el navegador no permita guardarlo.
+    }
   }
 
   return nuevo

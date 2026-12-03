@@ -1,10 +1,10 @@
 export default function Card({ title, children, className = '' }) {
   return (
-    <section className={`border-[3px] border-selva bg-papel shadow-duro ${className}`}>
+    <section className={`overflow-hidden rounded-xl border border-selva/10 bg-papel shadow-duro-sm ${className}`}>
       {title && (
-        <h2 className="titular border-b-[3px] border-selva bg-cota px-5 py-3 text-xl">{title}</h2>
+        <h2 className="border-b border-selva/10 bg-agua-fuerte px-5 py-4 text-lg font-semibold">{title}</h2>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-5 md:p-6">{children}</div>
     </section>
   )
 }

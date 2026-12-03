@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Card, StatusBadge } from '../../components'
 import { listarReportesVecino } from '../../services/reportesVecino'
+import useAuth from '../../hooks/useAuth'
 
 const FILTROS = [
   { valor: 'todos', etiqueta: 'Todos' },
@@ -15,8 +16,9 @@ const fechaCorta = (fecha) => new Intl.DateTimeFormat('es-PE', {
 }).format(new Date(fecha))
 
 export default function MisReportes() {
+  const { usuario } = useAuth()
   const [filtro, setFiltro] = useState('todos')
-  const [reportes] = useState(listarReportesVecino)
+  const [reportes] = useState(() => listarReportesVecino(usuario))
   const visibles = filtro === 'todos' ? reportes : reportes.filter((reporte) => reporte.estado === filtro)
 
   return (
@@ -27,7 +29,7 @@ export default function MisReportes() {
           <h1 className="titular mt-2 text-4xl md:text-5xl">Mis reportes</h1>
           <p className="mt-3 font-semibold">Consulta el estado de los avisos que enviaste a las brigadas.</p>
         </div>
-        <Link to="/vecino/reportes/nuevo" className="inline-flex min-h-11 items-center justify-center border-[3px] border-selva bg-cota px-4 py-2 text-center font-extrabold shadow-duro-sm hover:-translate-y-0.5 hover:shadow-duro">
+        <Link to="/vecino/reportes/nuevo" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-cota bg-gradient-to-r from-cota to-[#bdd887] px-4 py-2 text-center font-bold text-agua shadow-duro-sm transition hover:-translate-y-0.5 hover:shadow-duro">
           + Nuevo reporte
         </Link>
       </header>
@@ -39,7 +41,7 @@ export default function MisReportes() {
             type="button"
             onClick={() => setFiltro(opcion.valor)}
             aria-pressed={filtro === opcion.valor}
-            className={`shrink-0 border-[3px] border-selva px-3 py-2 text-sm font-extrabold ${filtro === opcion.valor ? 'bg-selva text-papel' : 'bg-papel hover:bg-cota'}`}
+            className={`shrink-0 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors ${filtro === opcion.valor ? 'border-cota bg-cota text-agua' : 'border-selva/15 bg-papel text-selva hover:bg-agua-fuerte'}`}
           >
             {opcion.etiqueta}
           </button>

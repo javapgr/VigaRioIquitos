@@ -5,7 +5,9 @@ export const STORAGE_KEY = 'vigiario_sesion'
 export function leerSesion() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
-    return raw ? JSON.parse(raw) : { token: null, usuario: null }
+    const sesion = raw ? JSON.parse(raw) : null
+    if (!sesion || typeof sesion !== 'object') return { token: null, usuario: null }
+    return { token: sesion.token ?? null, usuario: sesion.usuario ?? null }
   } catch {
     return { token: null, usuario: null }
   }

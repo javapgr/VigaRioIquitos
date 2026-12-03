@@ -14,23 +14,23 @@ export default function AppLayout({ title, links }) {
   }
 
   const linkClass = ({ isActive }) =>
-    `block border-[3px] border-selva px-3 py-1.5 font-extrabold ${
-      isActive ? 'bg-selva text-cota' : 'bg-white hover:bg-cota'
+    `block rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+      isActive ? 'bg-cota text-[#17231b] shadow-duro-sm' : 'text-selva/70 hover:bg-agua-fuerte hover:text-selva'
     }`
 
   return (
-    <div className="flex min-h-screen flex-col pl-[34px]">
+    <div className="flex min-h-screen flex-col pl-[5px]">
       <div className="regla" aria-hidden="true" />
 
-      <header className="border-b-[3px] border-selva bg-papel">
-        <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 md:px-8">
+      <header className="sticky top-0 z-30 border-b border-selva/10 bg-papel/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 md:px-8">
           <div className="flex items-baseline gap-3">
-            <span className="titular text-2xl md:text-3xl">VigíaRío</span>
-            <span className="border-2 border-selva bg-cota px-2 text-sm font-extrabold">{title}</span>
+            <span className="titular text-2xl text-selva drop-shadow-sm md:text-3xl">VigíaRío</span>
+            <span className="rounded-md border border-[#d8edaa] bg-cota px-2.5 py-0.5 text-sm font-extrabold text-agua shadow-duro-sm">{title}</span>
           </div>
 
           <button
-            className="cursor-pointer border-[3px] border-selva bg-white px-3 py-1 font-extrabold md:hidden"
+            className="cursor-pointer rounded-xl border border-selva/15 bg-white px-3.5 py-2 text-sm font-semibold shadow-duro-sm md:hidden"
             onClick={() => setOpen(!open)}
             aria-expanded={open}
             aria-label="Menú"
@@ -38,7 +38,7 @@ export default function AppLayout({ title, links }) {
             {open ? 'Cerrar' : 'Menú'}
           </button>
 
-          <nav className="hidden gap-2 md:flex">
+          <nav className="hidden gap-1 md:flex">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end className={linkClass}>
                 {l.label}
@@ -48,7 +48,7 @@ export default function AppLayout({ title, links }) {
         </div>
 
         {autenticado && (
-          <div className="hidden items-center justify-end gap-3 border-t-[3px] border-selva bg-agua-fuerte px-8 py-1.5 md:flex">
+          <div className="hidden items-center justify-end gap-3 border-t border-selva/10 bg-agua px-8 py-2 md:flex">
             <span className="font-bold">
               {usuario.nombre} · {usuario.rol}
             </span>
@@ -59,7 +59,7 @@ export default function AppLayout({ title, links }) {
         )}
 
         {open && (
-          <nav className="grid gap-2 border-t-[3px] border-selva px-4 py-3 md:hidden">
+          <nav className="grid gap-2 border-t border-selva/10 bg-white px-4 py-3 md:hidden">
             {links.map((l) => (
               <NavLink key={l.to} to={l.to} end className={linkClass} onClick={() => setOpen(false)}>
                 {l.label}
@@ -74,11 +74,11 @@ export default function AppLayout({ title, links }) {
         )}
       </header>
 
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 md:px-8">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-7 md:px-8 md:py-10">
         <Outlet />
       </main>
 
-      <footer className="border-t-[3px] border-selva bg-selva px-4 py-3 text-sm font-bold text-agua md:px-8">
+      <footer className="border-t border-selva/10 bg-papel px-4 py-4 text-xs font-medium text-selva/60 md:px-8">
         VigíaRío Iquitos · Ríos Amazonas, Itaya y Nanay
       </footer>
     </div>

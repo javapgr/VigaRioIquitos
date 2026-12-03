@@ -47,7 +47,9 @@ export default function AppRoutes() {
         <Route element={<AdminLayout />}>
           <Route path="/admin" element={<AdminDashboard />} />
           <Route path="/admin/sectores" element={<Placeholder title="Sectores" task="el panel administrador" />} />
-          <Route path="/admin/usuarios" element={<Placeholder title="Usuarios" task="el panel administrador" />} />
+          <Route element={<RutaProtegida roles={['admin']} />}>
+            <Route path="/admin/usuarios" element={<Placeholder title="Usuarios" task="el panel administrador" />} />
+          </Route>
           <Route path="/admin/lecturas" element={<Placeholder title="Lecturas por río" task="el panel administrador" />} />
         </Route>
       </Route>

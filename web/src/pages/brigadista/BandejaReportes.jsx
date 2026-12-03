@@ -46,9 +46,9 @@ export default function BandejaReportes() {
 
       <section aria-label="Resumen de reportes" className="grid gap-3 sm:grid-cols-3">
         {[
-          { etiqueta: 'Pendientes', total: reportes.filter((reporte) => reporte.estado === 'pendiente').length, color: 'bg-amarilla' },
-          { etiqueta: 'En atención', total: reportes.filter((reporte) => reporte.estado === 'en_atencion').length, color: 'bg-agua-fuerte' },
-          { etiqueta: 'Atendidos', total: reportes.filter((reporte) => reporte.estado === 'atendido').length, color: 'bg-cota' },
+          { etiqueta: 'Pendientes', total: reportes.filter((reporte) => reporte.estado === 'pendiente').length, color: '!bg-[#ffdc45] !text-[#17231b]' },
+          { etiqueta: 'En atención', total: reportes.filter((reporte) => reporte.estado === 'en_atencion').length, color: '!bg-agua-fuerte !text-selva' },
+          { etiqueta: 'Atendidos', total: reportes.filter((reporte) => reporte.estado === 'atendido').length, color: '!bg-cota !text-agua' },
         ].map((dato) => (
           <Card key={dato.etiqueta} className={`!shadow-duro-sm ${dato.color}`}>
             <p className="text-sm font-extrabold uppercase tracking-wide">{dato.etiqueta}</p>
@@ -60,13 +60,13 @@ export default function BandejaReportes() {
       <Card className="!shadow-duro-sm">
         <div className="grid gap-4 md:grid-cols-[1fr_auto] md:items-end">
           <label className="block font-extrabold" htmlFor="buscar-reporte">Buscar por código, incidencia o sector
-            <input id="buscar-reporte" value={busqueda} onChange={(event) => { setBusqueda(event.target.value); setPagina(1) }} placeholder="Ej. VR-0248 o Belén" className="mt-1 w-full border-[3px] border-selva bg-white px-3 py-2 font-bold placeholder:font-medium placeholder:text-selva/50" />
+            <input id="buscar-reporte" value={busqueda} onChange={(event) => { setBusqueda(event.target.value); setPagina(1) }} placeholder="Ej. VR-0248 o Belén" className="mt-1 w-full rounded-xl border border-selva/20 bg-agua/70 px-3 py-2.5 font-bold placeholder:font-medium placeholder:text-selva/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cota" />
           </label>
           <p className="font-bold">{filtrados.length} {filtrados.length === 1 ? 'reporte' : 'reportes'}</p>
         </div>
         <div className="mt-5 flex gap-2 overflow-x-auto pb-2" aria-label="Filtrar por estado">
           {FILTROS.map((opcion) => (
-            <button key={opcion.valor} type="button" aria-pressed={filtro === opcion.valor} onClick={() => { setFiltro(opcion.valor); setPagina(1) }} className={`shrink-0 border-[3px] border-selva px-3 py-2 text-sm font-extrabold ${filtro === opcion.valor ? 'bg-selva text-papel' : 'bg-white hover:bg-cota'}`}>
+            <button key={opcion.valor} type="button" aria-pressed={filtro === opcion.valor} onClick={() => { setFiltro(opcion.valor); setPagina(1) }} className={`shrink-0 rounded-xl border px-3.5 py-2 text-sm font-semibold transition-colors ${filtro === opcion.valor ? 'border-cota bg-cota text-agua' : 'border-selva/15 bg-papel text-selva hover:bg-agua-fuerte'}`}>
               {opcion.etiqueta}
             </button>
           ))}

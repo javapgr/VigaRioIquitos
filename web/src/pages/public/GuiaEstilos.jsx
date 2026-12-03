@@ -8,7 +8,7 @@ const COLORES = [
   { nombre: 'Oliva', clase: 'bg-cota', uso: 'Acción principal' },
   { nombre: 'Roja', clase: 'bg-roja text-white', uso: 'Alerta roja, errores' },
   { nombre: 'Naranja', clase: 'bg-naranja', uso: 'Alerta naranja' },
-  { nombre: 'Amarilla', clase: 'bg-amarilla', uso: 'Alerta amarilla, avisos' },
+  { nombre: 'Amarilla', clase: 'bg-amarilla text-agua', uso: 'Alerta amarilla, avisos' },
 ]
 
 export default function GuiaEstilos() {

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Alert, Button, Card, Field } from '../../components'
 import { crearReporteVecino } from '../../services/reportesVecino'
+import useAuth from '../../hooks/useAuth'
 
 const TIPOS = [
   'Inundación de vivienda',
@@ -16,23 +17,32 @@ const TIPOS = [
 const SECTORES = ['Belén', 'Punchana', 'San Juan', 'Iquitos']
 
 export default function NuevoReporte() {
+  const { usuario } = useAuth()
   const [formulario, setFormulario] = useState({ tipo: '', sector: '', detalleSector: '', descripcion: '' })
   const [reporteCreado, setReporteCreado] = useState(null)
+  const [errorDescripcion, setErrorDescripcion] = useState('')
+  const descripcionNormalizada = formulario.descripcion.normalize('NFC').trim().replace(/\s+/g, ' ')
 
   const cambiar = (event) => {
     setFormulario((actual) => ({ ...actual, [event.target.name]: event.target.value }))
     setReporteCreado(null)
+    if (event.target.name === 'descripcion') setErrorDescripcion('')
   }
 
   const enviar = (event) => {
     event.preventDefault()
+    if (descripcionNormalizada.length < 10 || descripcionNormalizada.length > 500) {
+      setErrorDescripcion('Escribe entre 10 y 500 caracteres útiles para el reporte.')
+      return
+    }
+
     const sector = formulario.detalleSector.trim()
       ? `${formulario.sector} · ${formulario.detalleSector.trim()}`
       : formulario.sector
-    const nuevo = crearReporteVecino({
+    const nuevo = crearReporteVecino(usuario, {
       tipo: formulario.tipo,
       sector,
-      descripcion: formulario.descripcion.trim(),
+      descripcion: descripcionNormalizada,
     })
     setReporteCreado(nuevo)
     setFormulario({ tipo: '', sector: '', detalleSector: '', descripcion: '' })
@@ -54,6 +64,10 @@ export default function NuevoReporte() {
           <Link to="/vecino/reportes" className="underline underline-offset-4">Mis reportes</Link>.
         </Alert>
       )}
+
+      <Alert type="aviso">
+        Este formulario es una demostración: el reporte se guarda en este navegador y no notifica a la brigada.
+      </Alert>
 
       <Card title="Cuéntanos lo que ocurre" className="!shadow-duro-sm">
         <form onSubmit={enviar} className="grid gap-5">
@@ -86,11 +100,11 @@ export default function NuevoReporte() {
             value={formulario.descripcion}
             onChange={cambiar}
             placeholder="Describe la situación y cómo afecta a tu zona. No incluyas datos personales."
-            minLength={10}
             maxLength={500}
             required
+            error={errorDescripcion}
           />
-          <p className="-mt-4 text-right text-sm font-bold">{formulario.descripcion.length}/500 caracteres</p>
+          <p className="-mt-4 text-right text-sm font-bold">{descripcionNormalizada.length}/500 caracteres útiles</p>
 
           <div className="flex flex-col gap-3 border-t-2 border-selva pt-5 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm font-semibold">Si hay peligro inmediato, busca un lugar seguro y avisa a emergencias.</p>

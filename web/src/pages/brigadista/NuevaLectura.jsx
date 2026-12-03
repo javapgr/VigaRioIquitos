@@ -33,8 +33,8 @@ export default function NuevaLectura() {
 
   return (
     <div className="mx-auto max-w-4xl space-y-7">
-      <header className="border-b-[3px] border-selva pb-5">
-        <p className="font-extrabold uppercase tracking-[0.15em]">Monitoreo limnimétrico</p>
+      <header className="border-b border-selva/15 pb-6">
+        <p className="text-xs font-bold uppercase tracking-[0.18em] text-cota">Monitoreo limnimétrico</p>
         <h1 className="titular mt-2 text-4xl md:text-5xl">Nueva lectura</h1>
         <p className="mt-3 max-w-2xl font-semibold">Registra el nivel observado en una estación y deja una nota para el equipo.</p>
       </header>
@@ -65,7 +65,7 @@ export default function NuevaLectura() {
             <Card key={lectura.id} className="!shadow-duro-sm">
               <div className="flex items-start justify-between gap-3">
                 <div><p className="text-sm font-extrabold uppercase">Río {lectura.rio}</p><p className="titular mt-1 text-3xl">{Number(lectura.nivel).toFixed(2)} <span className="text-lg">m</span></p></div>
-                <span className="border-2 border-selva bg-cota px-2 py-1 text-xs font-extrabold">{lectura.id}</span>
+                <span className="rounded-lg border border-cota/50 bg-cota px-2.5 py-1 text-xs font-bold text-agua">{lectura.id}</span>
               </div>
               <p className="mt-3 text-sm font-bold">{fechaHora(lectura.medidoEn)}</p>
               {lectura.observacion && <p className="mt-2 text-sm">{lectura.observacion}</p>}
