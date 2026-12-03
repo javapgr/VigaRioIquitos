@@ -1,8 +1,17 @@
 import { useState } from 'react'
-import { NavLink, Outlet } from 'react-router-dom'
+import { NavLink, Outlet, useNavigate } from 'react-router-dom'
+import useAuth from '../hooks/useAuth'
+import Button from '../components/Button'
 
 export default function AppLayout({ title, links }) {
   const [open, setOpen] = useState(false)
+  const { autenticado, usuario, logout } = useAuth()
+  const navigate = useNavigate()
+
+  const salir = () => {
+    logout()
+    navigate('/login', { replace: true })
+  }
 
   const linkClass = ({ isActive }) =>
     `block border-[3px] border-selva px-3 py-1.5 font-extrabold ${
@@ -38,6 +47,17 @@ export default function AppLayout({ title, links }) {
           </nav>
         </div>
 
+        {autenticado && (
+          <div className="hidden items-center justify-end gap-3 border-t-[3px] border-selva bg-agua-fuerte px-8 py-1.5 md:flex">
+            <span className="font-bold">
+              {usuario.nombre} · {usuario.rol}
+            </span>
+            <Button variant="plain" className="!px-3 !py-0.5" onClick={salir}>
+              Cerrar sesión
+            </Button>
+          </div>
+        )}
+
         {open && (
           <nav className="grid gap-2 border-t-[3px] border-selva px-4 py-3 md:hidden">
             {links.map((l) => (
@@ -45,6 +65,11 @@ export default function AppLayout({ title, links }) {
                 {l.label}
               </NavLink>
             ))}
+            {autenticado && (
+              <Button variant="plain" onClick={salir}>
+                Cerrar sesión ({usuario.nombre})
+              </Button>
+            )}
           </nav>
         )}
       </header>
